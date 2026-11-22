@@ -13,8 +13,8 @@ datamile.order("cover_mtime", { label = "Cover Mtime",
 
 datamile.grouper("artist_tree", { label = "Artist Tree",
   select = function(a)
-    local albumartists = d.get(a, "keys.albumartists")
-    local albumartist = d.get(a, "albumartist")
+    local albumartists = d.get(a, "tags.albumartists")
+    local albumartist = d.get(a, "tags.albumartist")
     return d.fn.coalesce(albumartists, albumartist, "Unknown")
   end,
   format = function(g)

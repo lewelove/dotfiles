@@ -34,22 +34,14 @@ local function find_lyrics(ctx, m, i)
     local dir = d.fs.joinpath(album_root, folder)
     local matches = d.fs.find(is_match, { path = dir, type = "file", depth = 1, limit = 1 })
     if #matches > 0 then
-      local path = matches[1]
-      local ext = path:match("%.([^.]+)$") or "txt"
-      return path, ext:lower()
+      return matches[1]
     end
   end
 
   return nil
 end
 
-datamile.compile.track.lyrics({
-  type = function(ctx, m, i)
-    local _, fmt = find_lyrics(ctx, m, i)
-    return fmt or "txt"
-  end,
-  text = function(ctx, m, i)
-    local path = find_lyrics(ctx, m, i)
-    return path and d.fs.read(path) or nil
-  end,
-})
+datamile.compile.track.tag("lyrics", function(ctx, m, i)
+  local path = find_lyrics(ctx, m, i)
+  return path and d.fs.read(path) or nil
+end)

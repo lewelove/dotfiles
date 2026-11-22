@@ -17,32 +17,32 @@ datamile.cabinet("main", { label = "Main Cabinet",
 datamile.shelf("added_this_year", { label = "Added This Year",
   reverse = true,
   match = function(a)
-    local date = d.get(a, "keys.date_added")
+    local date = d.get(a, "tags.date_added")
     return date and date:sub(1, 4) == os.date("%Y")
   end,
   sort = function(a)
-    return d.get(a, "keys.date_added") or ""
+    return d.get(a, "tags.date_added") or ""
   end,
 })
 
 datamile.shelf("added_this_year_real", { label = "Added This Year Non-Virtual",
   reverse = true,
   match = function(a)
-    local date = d.get(a, "keys.date_added")
-    return date and date:sub(1, 4) == os.date("%Y") and d.get(a, "info.virtual") == false
+    local date = d.get(a, "tags.date_added")
+    return date and date:sub(1, 4) == os.date("%Y") and d.get(a, "objects.info.virtual") == false
   end,
   sort = function(a)
-    return d.get(a, "keys.date_added") or ""
+    return d.get(a, "tags.date_added") or ""
   end,
 })
 
 datamile.shelf("virtual", { label = "Virtual Albums",
   reverse = true,
   match = function(a)
-    return d.get(a, "info.virtual") == true
+    return d.get(a, "objects.info.virtual") == true
   end,
   sort = function(a)
-    return d.get(a, "keys.date_added") or ""
+    return d.get(a, "tags.date_added") or ""
   end,
 })
 
@@ -50,32 +50,32 @@ local ambient50 = d.fs.read_lines("~/.config/datamile/shelves/Ambient50.txt")
 
 datamile.shelf("ambient50", { label = "Ambient 50",
   match = function(a)
-    local id = d.get(a, "keys.path")
+    local id = d.get(a, "tags.path")
     return ambient50[id]
   end,
   sort = function(a)
-    local id = d.get(a, "keys.path")
+    local id = d.get(a, "tags.path")
     return ambient50[id]
   end,
 })
 
 datamile.shelf("signalwave", { label = "Signalwave",
   match = function(a)
-    local genre = d.get(a, "keys.genre")
+    local genre = d.get(a, "tags.genre")
     return contains(genre, "Signalwave")
   end,
   sort = function(a)
-    return d.get(a, "albumartist")
+    return d.get(a, "tags.albumartist")
   end,
 })
 
 datamile.shelf("hauntology", { label = "Hauntology & Lost Futures",
   match = function(a)
-    local artist = d.get(a, "albumartist")
+    local artist = d.get(a, "tags.albumartist")
     return artist == "The Caretaker"
         or artist == "Leyland Kirby"
   end,
   sort = function(a)
-    return d.get(a, "album")
+    return d.get(a, "tags.album")
   end,
 })

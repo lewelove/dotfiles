@@ -1,10 +1,12 @@
 require("helpers")
 
-require("keys.default")
-require("keys.date_added")
-require("keys.id")
-require("keys.verified")
-require("keys.lyrics")
+require("defaults")
+
+require("tags.default")
+require("tags.date_added")
+require("tags.id")
+require("tags.verified")
+require("tags.lyrics")
 
 require("logic.filters")
 require("logic.orders")

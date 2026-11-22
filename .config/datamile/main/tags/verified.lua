@@ -1,4 +1,4 @@
-datamile.compile.album.key("verified", function(ctx, m)
+datamile.compile.album.object("verified", function(ctx, m)
   local fields = { "albumartist", "album", "date" }
   for _, field in ipairs(fields) do
     local hist = d.get(m, "history.album", field)
@@ -9,4 +9,5 @@ datamile.compile.album.key("verified", function(ctx, m)
       error(string.format("%s diverged! Metadata: '%s' | History: '%s'", field, meta_str, hist_str))
     end
   end
+  return true
 end)

@@ -1,5 +1,5 @@
 local function add_date_key(name)
-  datamile.compile.album.key(name, function(ctx, m)
+  datamile.compile.album.tag(name, function(ctx, m)
     local val = d.get(m, "history.album." .. name)
     return d.fn.type_check(val, "datetime")
   end)
@@ -10,7 +10,7 @@ add_date_key("date_added_applemusic")
 add_date_key("date_added_youtube")
 add_date_key("date_added_datamile")
 
-datamile.compile.album.key("date_added", function(ctx, m)
+datamile.compile.album.tag("date_added", function(ctx, m)
   local hist = d.get(m, "history.album")
   if not hist then return nil end
 

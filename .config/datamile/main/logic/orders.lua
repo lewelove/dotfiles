@@ -1,19 +1,19 @@
 datamile.order("default", { label = "Default",
   sort = function(a)
-    local custom = d.get(a, "keys.custom_albumartist")
-    local albumartist = d.get(a, "albumartist")
+    local custom = d.get(a, "tags.custom_albumartist")
+    local albumartist = d.get(a, "tags.albumartist")
     local raw = custom or albumartist or ""
     local cleaned = clean_artist(raw)
 
-    local date = d.get(a, "date") or ""
-    local album = d.get(a, "album") or ""
+    local date = d.get(a, "tags.date") or ""
+    local album = d.get(a, "tags.album") or ""
     return { cleaned:lower(), date, album:lower() }
   end,
 })
 
 datamile.order("az", { label = "Alphabetical",
   sort = function(a)
-    local album = d.get(a, "album") or ""
+    local album = d.get(a, "tags.album") or ""
     return album:lower()
   end,
 })
@@ -21,7 +21,7 @@ datamile.order("az", { label = "Alphabetical",
 datamile.order("year", { label = "Year",
   reverse = true,
   sort = function(a)
-    local date = d.get(a, "date")
+    local date = d.get(a, "tags.date")
     local id = d.get(a, "id")
     return { date, id }
   end,
@@ -30,7 +30,7 @@ datamile.order("year", { label = "Year",
 datamile.order("duration", { label = "Duration",
   -- reverse = true,
   sort = function(a)
-    local val = d.get(a, "info.duration_milliseconds")
+    local val = d.get(a, "objects.info.duration_milliseconds")
     return tonumber(val) or 0
   end,
 })
@@ -46,7 +46,7 @@ datamile.order("random", { label = "Random",
 datamile.order("chroma", { label = "Chroma",
   reverse = true,
   sort = function(a)
-    local val = d.get(a, "keys.cover_chroma")
+    local val = d.get(a, "tags.cover_chroma")
     return tonumber(val) or 0
   end,
 })
@@ -54,14 +54,14 @@ datamile.order("chroma", { label = "Chroma",
 datamile.order("entropy", { label = "Entropy",
   reverse = true,
   sort = function(a)
-    local val = d.get(a, "keys.cover_entropy")
+    local val = d.get(a, "tags.cover_entropy")
     return tonumber(val) or 0
   end,
 })
 
 datamile.order("date_added", { label = "Date Added",
   reverse = true,
-  sort = function(a) return d.get(a, "keys.date_added") or "" end,
+  sort = function(a) return d.get(a, "tags.date_added") or "" end,
 })
 
 datamile.order("last_edited", { label = "Last Edited",

@@ -7,7 +7,7 @@ local chroma_order = {
 }
 
 datamile.grouper("genre", { label = "Genre",
-  select = function(a) return d.get(a, "keys.genre") or "Unknown" end,
+  select = function(a) return d.get(a, "tags.genre") or "Unknown" end,
   format = function(g)
     return {
       label = g.value,
@@ -18,7 +18,7 @@ datamile.grouper("genre", { label = "Genre",
 })
 
 datamile.grouper("styles", { label = "Styles",
-  select = function(a) return d.get(a, "keys.styles") or "Unknown" end,
+  select = function(a) return d.get(a, "tags.styles") or "Unknown" end,
   format = function(g)
     return {
       label = g.value,
@@ -30,7 +30,7 @@ datamile.grouper("styles", { label = "Styles",
 
 datamile.grouper("year", { label = "Decades & Years",
   select = function(a)
-    local date = d.get(a, "date")
+    local date = d.get(a, "tags.date")
     if date and #date >= 4 then return date:sub(1, 4) end
     return "Unknown"
   end,
@@ -69,7 +69,7 @@ datamile.grouper("year", { label = "Decades & Years",
 
 datamile.grouper("total_tracks", { label = "Total Tracks",
   select = function(a)
-    local tracks = d.get(a, "info.total_tracks") or 0
+    local tracks = d.get(a, "objects.info.total_tracks") or 0
     return tostring(tracks)
   end,
   format = function(g)
@@ -82,7 +82,7 @@ datamile.grouper("total_tracks", { label = "Total Tracks",
 
 datamile.grouper("total_discs", { label = "Total Discs",
   select = function(a)
-    local discs = d.get(a, "info.total_discs") or 1
+    local discs = d.get(a, "objects.info.total_discs") or 1
     return tostring(discs)
   end,
   format = function(g)
@@ -95,7 +95,7 @@ datamile.grouper("total_discs", { label = "Total Discs",
 
 datamile.grouper("year_added", { label = "Year Added",
   select = function(a)
-    local date = d.get(a, "keys.date_added")
+    local date = d.get(a, "tags.date_added")
     if date and #date >= 4 then return date:sub(1, 4) end
     return "Unknown"
   end,
@@ -104,7 +104,7 @@ datamile.grouper("year_added", { label = "Year Added",
 datamile.grouper("chroma", { label = "Chroma",
   reverse = true,
   select = function(a)
-    local raw = d.get(a, "keys.cover_chroma")
+    local raw = d.get(a, "tags.cover_chroma")
     local val = tonumber(raw) or 0
     if val < 0.17 then return "Monochrome"
     elseif val < 21 then return "Bleak"
@@ -122,7 +122,7 @@ datamile.grouper("chroma", { label = "Chroma",
 
 datamile.grouper("folder", { label = "Folders",
   select = function(a)
-    local rel_path = d.get(a, "keys.path")
+    local rel_path = d.get(a, "tags.path")
     if not rel_path or rel_path == "" then return "Unknown" end
     return rel_path
   end,
