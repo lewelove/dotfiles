@@ -1,0 +1,6 @@
+# Runtime state and secrets. Never commit these.
+agent/auth.json
+agent/models-store.json
+agent/trust.json
+agent/sessions/
+agent/git/
