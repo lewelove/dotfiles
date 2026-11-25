@@ -12,7 +12,7 @@ return {
   
    password_manager = "flatpak run com.bitwarden.desktop",
    telegram_client = "AyuGram",
-   mpd_client = "datamile-dev-web-app",
+   mpd_client = "datamile-web-app",
    torrent_client = "qbittorrent-web-app",
    torrent_sources_folder = "thunar '/run/media/lewelove/1000xhome/downloads/source.torrent/'",
   
