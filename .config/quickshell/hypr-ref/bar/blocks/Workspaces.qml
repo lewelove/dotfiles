@@ -25,7 +25,9 @@ RowLayout {
         BarBlock {
             property HyprlandWorkspace thisWorkspace: modelData
             property var myWindows: WindowTracker.getWindows(thisWorkspace)
-            property bool isActive: Hyprland.focusedMonitor?.activeWorkspace?.id === thisWorkspace.id
+            // Hyprland 0.57 no longer reports numeric workspace ids, so compare names.
+            // monitorFor(screen) keeps each monitor's bar lighting up its own workspace.
+            property bool isActive: Hyprland.monitorFor(screen)?.activeWorkspace?.name === thisWorkspace.name
             
             underline: isActive
             

@@ -28,7 +28,7 @@ RowLayout {
         BarBlock {
             property HyprlandWorkspace thisWorkspace: modelData
             property var myWindows: WindowTracker.getWindows(thisWorkspace)
-            property bool isActive: Hyprland.focusedMonitor?.activeWorkspace?.id === thisWorkspace.id
+            property bool isActive: Hyprland.monitorFor(screen)?.activeWorkspace?.name === thisWorkspace.name
             
             visible: myWindows.length > 0
 
