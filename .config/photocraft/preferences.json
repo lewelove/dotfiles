@@ -38,6 +38,22 @@
     "showOnlyCrosshairWhilePainting": false
   },
   "dialogs": {
+    "file.export.exportAs": {
+      "embedProfile": true,
+      "format": "png",
+      "height": 2250.0,
+      "lockAspect": true,
+      "lossless": true,
+      "metadata": "none",
+      "profile": "document",
+      "quality": 85.0,
+      "resample": "bicubicAutomatic",
+      "scale": 40.33477866290209,
+      "sizing": "pixels",
+      "tgaBits": "auto",
+      "transparency": true,
+      "width": 4000.0
+    },
     "file.new": {
       "__resUnit": "in",
       "__unit": "px",
@@ -179,6 +195,7 @@
   "export": {
     "convertToSrgb": true,
     "jpegQuality": 85,
+    "lastFolder": "/home/lewelove/Folders/Wallpapers",
     "metadata": "copyright",
     "quickExportFormat": "png",
     "quickExportLocation": "ask",
@@ -199,6 +216,10 @@
     "rasterizeSvgGroupsDeeperThan": 100,
     "recentFileCount": 20,
     "recentFiles": [
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Devo - Duty Now For The Future/Digital Covers/source1795533685.psd",
+      "/home/lewelove/source1795533685.psd",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Tubeway Army - Replicas/Digital Covers/source1787522995+curves.png",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Tubeway Army - Replicas/Digital Covers/source1787522995.psd",
       "/home/lewelove/Folders/Wallpapers/000000.png",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Aphex Twin - ...I Care Because You Do/Digital Covers/source1793774037.psd",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Virtual Albums/Merchant Ships - For Cameron/Digital Covers/source1793881682.psd",
@@ -214,11 +235,7 @@
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Neu! - Neu!/Digital Covers/source1793362311.psd",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! '75/Digital Covers/source1793362311.psd",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! 2/Digital Covers/source1793361303_0.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! '75/Digital Covers/source1793362311.jpg",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! '75/Digital Covers/cover 1080.jpg",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! 2/Digital Covers/source1793361303.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! 2/Digital Covers/source1793361303.jpg",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! 2/Digital Covers/source20250601.psd"
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! '75/Digital Covers/source1793362311.jpg"
     ],
     "recoverOnLaunch": true,
     "saveInBackground": true
@@ -237,6 +254,11 @@
     "zoomResizesWindows": false,
     "zoomWithScrollWheel": false
   },
+  "groupTools": [
+    "Move",
+    "Crop",
+    "RectMarquee"
+  ],
   "guidesGridAndSlices": {
     "gridColor": "#8c8c8c",
     "gridStyle": "lines",
@@ -1078,6 +1100,7 @@
       "brushes": false,
       "character": false,
       "color": false,
+      "context_task_bar": true,
       "dock": true,
       "gradient_editor": false,
       "history": true,
@@ -1088,8 +1111,13 @@
       "properties": true,
       "rail": true,
       "status_bar": true,
+      "task_bar": {
+        "at": null,
+        "pinned": false
+      },
       "toolbar": true,
-      "toolbar_double": false
+      "toolbar_double": false,
+      "toolbar_side": "start"
     },
     "timelineOpen": false,
     "workspace": "Essentials"
@@ -11638,7 +11666,7 @@
     "bindings": [],
     "enabled": false
   },
-  "selectedTool": "RectMarquee",
+  "selectedTool": "Move",
   "shortcutSet": "",
   "shortcutSets": {},
   "shortcuts": {},
@@ -13508,9 +13536,9 @@
     "owner": "SpotHealing"
   },
   "toolOptions": {
-    "crop_custom_ratio_height": 1.0,
-    "crop_custom_ratio_width": 1.0,
-    "crop_ratio": "1:1",
+    "crop_custom_ratio_height": 9.0,
+    "crop_custom_ratio_width": 16.0,
+    "crop_ratio": "16:9",
     "eyedropper_size": 5,
     "fill_opacity": 30.0,
     "remove_after_each_stroke": false,
