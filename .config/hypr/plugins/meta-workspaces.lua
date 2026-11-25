@@ -36,7 +36,7 @@ local meta_workspaces = {
     key = "Slash",
     name = "/",
     layout = "dwindle",
-    on_created_empty = x.terminal .. " -e datamile server & " .. x.terminal .. " -e datamile interface dev",
+    on_created_empty = x.terminal .. " -e datamile server & " .. x.terminal .. " -e datamile interface",
   },
 }
 
@@ -61,6 +61,8 @@ local function switch_workspace(meta)
         end
       end
       hl.dispatch(hl.dsp.focus({ window = "address:" .. leftmost.address }))
+    elseif meta.on_created_empty then
+      hl.exec_cmd(meta.on_created_empty, { workspace = "name:" .. target_ws })
     end
   else
     hl.dispatch(hl.dsp.focus({ workspace = "name:" .. target_ws }))
