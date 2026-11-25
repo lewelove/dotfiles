@@ -84,7 +84,7 @@ hl.bind (
 -- audio devices
 hl.bind (
   "SUPER + F1",
-  hl.dsp.exec_cmd("pactl set-default-sink EDIFIER-R1380DB-EQ-SPL90-20260609") )
+  hl.dsp.exec_cmd("pactl set-default-sink EDIFIER-R1380DB-EQ-SPL74-20261125") )
 
 hl.bind (
   "SUPER + F2",
