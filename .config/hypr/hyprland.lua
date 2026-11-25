@@ -2,10 +2,10 @@
 
 _G.x = require("presets")
 
--- hl.on("hyprland.start", function ()
---   hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_DATA_DIRS")
---   hl.exec_cmd("systemctl --user start awww quickshell cliphist polkit-agent figma-agent")
--- end)
+hl.on("hyprland.start", function ()
+  hl.exec_cmd("systemctl --user start graphical-session.target")
+  hl.dispatch(hl.dsp.focus({ workspace = "D" }))
+end)
 
 require("visuals")
 require("window_rules")
@@ -18,12 +18,21 @@ require("plugins.focus-on-dnd")
 
 -- IO
 
+hl.monitor({
+
+  output   = "HDMI-A-1",
+  mode     = "2560x1440@100",
+  position = "0x0",
+  scale    = 1,
+
+})
+
 hl.config ({
 
   input = {
     kb_layout = "us",
-    sensitivity = -0.5,
-    repeat_rate = 35,
+    -- sensitivity = -0.0,
+    repeat_rate = 42,
     repeat_delay = 200,
     focus_on_close = 2,
   },
