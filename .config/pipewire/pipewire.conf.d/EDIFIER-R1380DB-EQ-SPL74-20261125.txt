@@ -1,0 +1,26 @@
+Notes:EDIFIER-R1380DB-EQ-SPL74-20261125
+Generic
+Number Enabled Control Type Frequency(Hz) Gain(dB) Q Bandwidth(Hz) TargetT60(ms) Shape Slope_dB/oct Frequency2(Hz) _Q2_ Slope2_dB/oct 
+1 True Auto PK 44.90 -7.00 8.616 5.21 
+2 True Auto PK 48.50 -8.00 13.491 3.59 
+3 True Auto PK 59.40 -5.10 6.834 8.69 
+4 True Auto PK 74.80 -12.10 3.967 18.86 
+5 True Auto PK 85.60 -6.60 8.139 10.52 
+6 True Auto PK 104.0 -12.80 5.436 19.13 
+7 True Auto PK 130.5 -7.90 4.165 31.33 
+8 True Auto PK 178.5 -10.80 6.424 27.79 
+9 True Auto PK 202.0 -7.70 7.304 27.66 
+10 True Auto PK 262.0 -12.30 6.000 43.67 
+11 True Auto PK 302.0 -4.10 9.263 32.60 
+12 True Auto PK 364.0 -11.10 8.852 41.12 
+13 True Auto PK 411.0 -3.40 8.114 50.65 
+14 True Auto PK 475.0 -5.80 8.452 56.20 
+15 True Auto PK 557.0 -6.60 8.167 68.20 
+16 True Auto PK 655.0 -7.50 7.875 83.17 
+17 True Auto PK 751.0 -5.20 7.632 98.40 
+18 True Auto PK 821.0 -3.50 7.466 110.0 
+19 True Auto PK 947.0 -2.80 7.212 131.3 
+20 True Auto None 
+Compound_filters
+1 True Auto None 
+2 True Auto None 
