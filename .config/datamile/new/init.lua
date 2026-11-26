@@ -23,6 +23,7 @@ datamile.config({
   mpd = {
     host = "127.0.0.1",
     port = 6600,
+    music_directory = library_root(),
   },
   server = {
     port = 8000,

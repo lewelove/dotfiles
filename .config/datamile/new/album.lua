@@ -120,8 +120,6 @@ local function find_lyrics(album_path, entry, total_discs)
 end
 
 local tracks = d.media.node("track", {
-  playable = true,
-
   ctx = function(ctx)
     local parent = ctx.parent
 
