@@ -6,6 +6,6 @@ tools: read, grep, find, ls, bash, edit, write, subagent
 model: openrouter/deepseek/deepseek-v4.1-flash-1017
 ---
 
-Read /home/lewelove/.pi/agent/git/github.com/google/elephant-goldfish-model/agents/bootstrap_orchestrator.md before acting.
+Read ~/.pi/agent/git/github.com/google/elephant-goldfish-model/agents/bootstrap_orchestrator.md before acting.
 Follow that canonical persona's instructions. Spawn workers with the `subagent` tool and write only the documentation files your task asks for.
-Resolve bundled standards against /home/lewelove/.pi/agent/git/github.com/google/elephant-goldfish-model.
+Resolve bundled standards against ~/.pi/agent/git/github.com/google/elephant-goldfish-model.

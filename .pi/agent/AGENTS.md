@@ -2,10 +2,9 @@
 
 ## NixOS environment
 
-This machine is a sandboxed VM guest running NixOS (`~/nix-tree/hosts/box/box.nix`). Its name is `box`. You have access to everything defined in its `flake.nixosModules`. You don't have access to any of my secrets or my ssh keys, acknowledge that when trying to push.
+This machine is a sandboxed MicroVM guest called `box` running NixOS (`~/nix-tree/hosts/box/box.nix`) within a NixOS host called `home` (`~/nix-tree/hosts/home/home.nix`). You don't have access to any of my secrets or my ssh keys, acknowledge that when trying to use them (e.g. `git push`, etc.).
 
-When testing the Nix configuration, always use `nix eval` (option values, derivations,
-paths) instead of `nix build`/`nixos-rebuild switch`. Never build to verify; it wastes time and traffic.
+When testing the Nix configuration, prefer using `nix eval` (option values, derivations, paths) instead of `nix build`/`nixos-rebuild switch`. Build wastes time and traffic.
 
 ## No Heredoc
 
@@ -27,9 +26,9 @@ paths) instead of `nix build`/`nixos-rebuild switch`. Never build to verify; it 
 
 ## EGM (Elephant-Goldfish Model)
 
-EGM is installed at `/home/lewelove/.pi/agent/git/github.com/google/elephant-goldfish-model` and loads as the `egm-*` skills (`/skill:egm-review`, `/skill:egm-draft`, …).
+EGM is installed at `~/.pi/agent/git/github.com/google/elephant-goldfish-model` and loads as the `egm-*` skills (`/skill:egm-review`, `/skill:egm-draft`, …).
 
 - When an EGM skill says "spawn a subagent", use the `subagent` tool with the `egm-*` agent names (`egm-zoom-out`, `egm-design`, `egm-comprehension`, `egm-structural`, `egm-style`, `egm-implementation-readiness`, `egm-codebase-details`, `egm-inventive-catalyst`, `egm-synthesizer`, `egm-bootstrap-orchestrator`).
 - Reviewers are read-only (`read, grep, find, ls`) and pinned to `openrouter/deepseek/deepseek-v4.1-flash-1017`.
-- Pass absolute paths for persona files and document standards; the plugin root is `/home/lewelove/.pi/agent/git/github.com/google/elephant-goldfish-model`.
+- Pass absolute paths for persona files and document standards; the plugin root is `~/.pi/agent/git/github.com/google/elephant-goldfish-model`.
 - Prefer direct dispatch over `egm-synthesizer`: every reviewer is then a direct child and its cost lands in the session total.
