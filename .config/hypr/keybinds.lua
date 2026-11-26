@@ -153,7 +153,7 @@ hl.bind (
 
 hl.bind (
   "SUPER + SHIFT + Return",
-  hl.dsp.exec_cmd(x.terminal .. " -e " .. x.lab_ssh) )
+  hl.dsp.exec_cmd(x.terminal .. " -e " .. x.box_ssh) )
 
 hl.bind (
   "SUPER + SHIFT + S",

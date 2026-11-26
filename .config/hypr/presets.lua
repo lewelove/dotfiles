@@ -25,5 +25,6 @@ return {
    -- photoeditor = "photopea-web-app",
   
    lab_ssh = "ssh lab",
+   box_ssh = "ssh box",
 
 }
