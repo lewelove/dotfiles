@@ -101,3 +101,129 @@ function library_root()
   end
   return root
 end
+
+-- The extensions the album compiler treats as audio. Kept here so the album
+-- and track contexts cannot drift apart.
+local AUDIO_EXTENSIONS = {
+  "flac", "mp3", "m4a", "wav", "ogg", "opus", "aiff", "aif", "ape", "wv",
+}
+
+-- Every audio file under `path`, recursively, as file tables.
+function audio_files(path)
+  return d.fs.files(path, {
+    ext = AUDIO_EXTENSIONS,
+    recursive = true,
+    paths_only = true,
+  })
+end
+
+-- Manifest entries sorted by (disc, track, original index). `audio_files` walks
+-- in natural path order, so entry i pairs with file i.
+function sorted_entries(entries)
+  local indexed = {}
+  for i, entry in ipairs(entries) do
+    indexed[#indexed + 1] = { entry = entry, index = i }
+  end
+
+  table.sort(indexed, function(a, b)
+    local ad = d.str.leading_int(tostring(a.entry.discnumber or 1)) or 1
+    local bd = d.str.leading_int(tostring(b.entry.discnumber or 1)) or 1
+    if ad ~= bd then return ad < bd end
+
+    local at = d.str.leading_int(tostring(a.entry.tracknumber or 0)) or 0
+    local bt = d.str.leading_int(tostring(b.entry.tracknumber or 0)) or 0
+    if at ~= bt then return at < bt end
+
+    return a.index < b.index
+  end)
+
+  local out = {}
+  for i, item in ipairs(indexed) do
+    out[i] = item.entry
+  end
+  return out
+end
+
+-- Shallow merge of two tables. Keys from `extra` win on collisions.
+function merge(base, extra)
+  local merged = {}
+  for key, value in pairs(base or {}) do
+    merged[key] = value
+  end
+  for key, value in pairs(extra or {}) do
+    merged[key] = value
+  end
+  return merged
+end
+
+-- The MusicBrainz track that matches an entry's disc and track number, or nil
+-- when the release has no matching medium or track.
+function mb_track(release, entry)
+  if not release or not release.media then
+    return nil
+  end
+
+  local disc = d.str.leading_int(tostring(entry.discnumber or 1)) or 1
+  local track = d.str.leading_int(tostring(entry.tracknumber or 0)) or 0
+
+  for _, medium in ipairs(release.media) do
+    if (tonumber(medium.position) or 1) == disc then
+      for _, candidate in ipairs(medium.tracks or {}) do
+        if (tonumber(candidate.position) or 0) == track then
+          return candidate
+        end
+      end
+    end
+  end
+
+  return nil
+end
+
+-- The earliest `date_added_*` value in a history table, or nil when the table
+-- has none. Values are already sortable ISO-like strings.
+function earliest_date(history)
+  local keys = {
+    "date_added_youtube",
+    "date_added_applemusic",
+    "date_added_foobar",
+    "date_added_datamile",
+    "date_added_applemusic_unknown",
+    "date_added_datamile_unknown",
+  }
+
+  local earliest = nil
+  for _, key in ipairs(keys) do
+    local value = history[key]
+    if value and value ~= "" and (not earliest or value < earliest) then
+      earliest = value
+    end
+  end
+  return earliest
+end
+
+-- Path to the first lyrics file whose name matches the track number, or nil.
+-- Multi-disc albums try `disc-track` names first, then plain `track` names.
+function find_lyrics(album_path, entry, total_discs)
+  local disc = d.str.leading_int(tostring(entry.discnumber or 1)) or 1
+  local track = d.str.leading_int(tostring(entry.tracknumber or 0)) or 0
+
+  local patterns = {}
+  if total_discs > 1 then
+    table.insert(patterns, string.format("^0*%d%%.0*%d[%%s%%._%%-]", disc, track))
+    table.insert(patterns, string.format("^0*%d%%-0*%d[%%s%%._%%-]", disc, track))
+    table.insert(patterns, string.format("^%d%02d[%%s%%._%%-]", disc, track))
+  end
+  table.insert(patterns, string.format("^0*%d[%%s%%._%%-]", track))
+
+  for _, folder in ipairs({ "Lyrics", "lyrics" }) do
+    local dir = d.fs.joinpath(album_path, folder)
+    for _, file in ipairs(d.fs.files(dir, { ext = { "lrc", "txt" } })) do
+      for _, pattern in ipairs(patterns) do
+        if file.name:find(pattern) then
+          return file.path
+        end
+      end
+    end
+  end
+  return nil
+end
