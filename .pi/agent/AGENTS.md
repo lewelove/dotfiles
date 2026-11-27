@@ -23,12 +23,3 @@ When testing the Nix configuration, prefer using `nix eval` (option values, deri
 
 - Avoid superlatives and praise. Stop telling me I am absolutely right. Give me the cold hard truth.
 - I am running fish shell on all of my systems. If you return ANY shell commands for **me** to run, make sure they are written in fish.
-
-## EGM (Elephant-Goldfish Model)
-
-EGM is installed at `~/.pi/agent/git/github.com/google/elephant-goldfish-model` and loads as the `egm-*` skills (`/skill:egm-review`, `/skill:egm-draft`, …).
-
-- When an EGM skill says "spawn a subagent", use the `subagent` tool with the `egm-*` agent names (`egm-zoom-out`, `egm-design`, `egm-comprehension`, `egm-structural`, `egm-style`, `egm-implementation-readiness`, `egm-codebase-details`, `egm-inventive-catalyst`, `egm-synthesizer`, `egm-bootstrap-orchestrator`).
-- Reviewers are read-only (`read, grep, find, ls`) and pinned to `openrouter/deepseek/deepseek-v4.1-flash-1017`.
-- Pass absolute paths for persona files and document standards; the plugin root is `~/.pi/agent/git/github.com/google/elephant-goldfish-model`.
-- Prefer direct dispatch over `egm-synthesizer`: every reviewer is then a direct child and its cost lands in the session total.

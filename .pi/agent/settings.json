@@ -11,8 +11,5 @@
   "compaction": {
     "enabled": true
   },
-  "httpProxy": "http://10.0.2.2:20171",
-  "packages": [
-    "git:github.com/google/elephant-goldfish-model"
-  ]
+  "httpProxy": "http://10.0.2.2:20171"
 }
