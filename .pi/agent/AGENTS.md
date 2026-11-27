@@ -15,6 +15,10 @@ When testing the Nix configuration, prefer using `nix eval` (option values, deri
 - For any inline comments and user facing strings ALWAYS use `/skill:simple-english`
 - Use `ponytail` skill heavily when deciding *how* to implement anything.
 
+## Review Order
+
+- `/code-review` diffs `<fixed-point>...HEAD` only, so commit the work before reviewing it: commit the phase, review against the previous commit, then amend or fix up.
+
 ## Preferred Shell Programs
 
 - Please use `fd` instead of `find`, and `rg` instead of `grep` when using `bash` tool.
