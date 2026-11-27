@@ -22,13 +22,31 @@ local function add_arg(args, flag, val)
   table.insert(args, tostring(val))
 end
 
+-- One run has one resolved target: `ctx.lock[ctx.media]` is the parsed
+-- `<dir>/<media>.lock.json` entity. `entity` returns nil for a targetless
+-- generic run; only the target-bound actions call `entity_dir`.
+local function entity(ctx)
+  return ctx.lock and ctx.media and ctx.lock[ctx.media]
+end
+
+local function entity_dir(ctx)
+  return entity(ctx).location.path
+end
+
+local function option_arg(ctx)
+  return d.str.trim(ctx.options[1] or "")
+end
+
+local function has_option(ctx, long, short)
+  return d.list.contains(ctx.options, long) or d.list.contains(ctx.options, short)
+end
+
 datamile.action("open_terminal", {
-  label = "Open Album in Terminal",
+  media = "album",
+  label = "Open Terminal",
   description = "Open terminal inside album directory",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      d.system({ "alacritty" }, { cwd = entry.path, detach = true })
-    end
+    d.system({ "alacritty" }, { cwd = entity_dir(ctx), detach = true })
   end
 })
 
@@ -42,59 +60,54 @@ datamile.action("open_config_in_terminal", {
 })
 
 datamile.action("open_folder", {
+  media = "album",
   label = "Open Album Folder",
   description = "Open media directory in file manager",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      d.system({ "xdg-open", entry.path }, { detach = true })
-    end
+    d.system({ "xdg-open", entity_dir(ctx) }, { detach = true })
   end
 })
 
 datamile.action("open_lock", {
+  media = "album",
   label = "Open Lock",
   description = "Open the compiled lock in default viewer",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      local lock = string.format("%s/%s.lock.json", entry.path, entry.type)
-      if d.fs.exists(lock) then
-        d.system({ "xdg-open", lock }, { detach = true })
-      end
+    local lock = string.format("%s/%s.lock.json", entity_dir(ctx), ctx.media)
+    if d.fs.exists(lock) then
+      d.system({ "xdg-open", lock }, { detach = true })
     end
   end
 })
 
 datamile.action("open_anchor_manifest", {
+  media = "album",
   label = "Open Anchor Manifest",
   description = "Edit the album's anchor manifest in a terminal editor",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      local manifest = d.fs.joinpath(entry.path, "album.toml")
-      d.system({ "alacritty", "-e", "nvim", manifest }, { detach = true })
-    end
+    local manifest = d.fs.joinpath(entity_dir(ctx), "album.toml")
+    d.system({ "alacritty", "-e", "nvim", manifest }, { detach = true })
   end
 })
 
 datamile.action("theme", {
+  media = "album",
   label = "Generate Theme",
   description = "Extract dominant colors from album cover",
   run = function(ctx)
-    local is_force = ctx.options:find("%-f") or ctx.options:find("%-%-force")
-    for _, entry in ipairs(ctx.items) do
-      local args = {
-        rust_bin("theme"),
-        "--path", entry.path,
-        "--algo", "kmeansnv",
-        "--sort", "gradient",
-        "--args", "k=12,n=12,d=0.0",
-        "--threshold", "0.001",
-        "--open-with", "nvl"
-      }
-      if is_force then
-        table.insert(args, "--force")
-      end
-      d.system(args, { stdio = "inherit" })
+    local args = {
+      rust_bin("theme"),
+      "--path", entity_dir(ctx),
+      "--algo", "kmeansnv",
+      "--sort", "gradient",
+      "--args", "k=12,n=12,d=0.0",
+      "--threshold", "0.001",
+      "--open-with", "nvl"
+    }
+    if has_option(ctx, "--force", "-f") then
+      table.insert(args, "--force")
     end
+    d.system(args, { stdio = "inherit" })
   end
 })
 
@@ -102,7 +115,7 @@ datamile.action("collect", {
   label = "Collect Metadata",
   description = "Fetch and scaffold album from Discogs or MusicBrainz URL",
   run = function(ctx)
-    local url = d.str.trim(ctx.options)
+    local url = option_arg(ctx)
     if url == "" then
       error("collect: URL argument is required in options")
     end
@@ -119,12 +132,12 @@ datamile.action("collect", {
 })
 
 datamile.action("mbf", {
+  media = "album",
   label = "MusicBrainz Fetch",
   description = "Fetch raw JSON metadata from MusicBrainz",
   run = function(ctx)
-    local url = d.str.trim(ctx.options)
-    local entry = ctx.items[1]
-    local info_dir = d.fs.joinpath(entry.path, "Info")
+    local url = option_arg(ctx)
+    local info_dir = d.fs.joinpath(entity_dir(ctx), "Info")
     local rel_file = d.fs.joinpath(info_dir, "musicbrainz_release.json")
     local rg_file = d.fs.joinpath(info_dir, "musicbrainz_releasegroup.json")
 
@@ -150,157 +163,152 @@ datamile.action("mbf", {
 })
 
 datamile.action("mbffid", {
+  media = "album",
   label = "MusicBrainz Fetch From ID",
   description = "Fetch raw JSON metadata from MusicBrainz using id.toml",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      local id_path = d.fs.joinpath(entry.path, "id.toml")
-      local id_data = d.fs.read_toml(id_path)
-      local rel_id = d.get(id_data, "album.musicbrainz_albumid")
+    local dir = entity_dir(ctx)
+    local id_path = d.fs.joinpath(dir, "id.toml")
+    local id_data = d.fs.read_toml(id_path)
+    local rel_id = d.get(id_data, "album.musicbrainz_albumid")
 
-      local info_dir = d.fs.joinpath(entry.path, "Info")
-      local rel_file = d.fs.joinpath(info_dir, "musicbrainz_release.json")
-      local rg_file = d.fs.joinpath(info_dir, "musicbrainz_releasegroup.json")
+    local info_dir = d.fs.joinpath(dir, "Info")
+    local rel_file = d.fs.joinpath(info_dir, "musicbrainz_release.json")
+    local rg_file = d.fs.joinpath(info_dir, "musicbrainz_releasegroup.json")
 
-      d.system({
-        rust_bin("musicbrainz_fetch"),
-        "--release-id", rel_id,
-        "-o", rel_file,
-        "--retry", "3"
-      }, { stdio = "inherit" })
+    d.system({
+      rust_bin("musicbrainz_fetch"),
+      "--release-id", rel_id,
+      "-o", rel_file,
+      "--retry", "3"
+    }, { stdio = "inherit" })
 
-      local rel_data = d.fs.read_json(rel_file)
-      local rg_id = d.get(rel_data, "release-group.id")
+    local rel_data = d.fs.read_json(rel_file)
+    local rg_id = d.get(rel_data, "release-group.id")
 
-      d.system({ "sleep", "1" })
+    d.system({ "sleep", "1" })
 
-      d.system({
-        rust_bin("musicbrainz_fetch"),
-        "--release-group-id", rg_id,
-        "-o", rg_file,
-        "--retry", "3"
-      }, { stdio = "inherit" })
-    end
+    d.system({
+      rust_bin("musicbrainz_fetch"),
+      "--release-group-id", rg_id,
+      "-o", rg_file,
+      "--retry", "3"
+    }, { stdio = "inherit" })
   end
 })
 
 datamile.action("embed", {
+  media = "album",
   label = "Embed Tags",
   description = "Embed metadata from album.lock.json into audio files",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      local album = entry.lock.album
-      local tracks = d.get(album, "nodes.track") or {}
+    local dir = entity_dir(ctx)
+    local album = entity(ctx)
+    local tracks = d.get(album, "nodes.track") or {}
 
-      local args = {
-        rust_bin("embed"),
-        "--delete-other-tags",
-        "--delete-other-covers",
-      }
+    local args = {
+      rust_bin("embed"),
+      "--delete-other-tags",
+      "--delete-other-covers",
+    }
 
-      local cover_path = d.get(album, "images.main.1.source.file.path")
-      if cover_path then
-        add_arg(args, "--cover", d.fs.joinpath(entry.path, cover_path))
-      end
-
-      local multi_disc = d.get(album, "objects.info.total_discs") > 1
-
-      for _, track in ipairs(tracks) do
-        add_arg(args, "--track", d.fs.joinpath(entry.path, track.location.path))
-        add_arg(args, "--album", d.get(album, "tags.album"))
-        add_arg(args, "--albumartist", d.get(album, "tags.albumartist"))
-        add_arg(args, "--date", d.get(album, "tags.date"))
-        add_arg(args, "--genre", d.get(album, "tags.genre"))
-        add_arg(args, "--comment", d.get(album, "tags.comment"))
-        add_arg(args, "--musicbrainz-albumid", d.get(album, "tags.musicbrainz_albumid"))
-        add_arg(args, "--musicbrainz-releasegroupid", d.get(album, "tags.musicbrainz_releasegroupid"))
-        add_arg(args, "--musicbrainz-albumartistid", d.get(album, "tags.musicbrainz_albumartistid"))
-        add_arg(args, "--releasetype", d.get(album, "tags.musicbrainz_releasetype"))
-        add_arg(args, "--releasecountry", d.get(album, "tags.releasecountry") or d.get(album, "tags.country"))
-        add_arg(args, "--barcode", d.get(album, "tags.barcode"))
-        add_arg(args, "--publisher", d.get(album, "tags.label"))
-        add_arg(args, "--catalognumber", d.get(album, "tags.catalognumber"))
-        add_arg(args, "--title", d.get(track, "tags.title"))
-        add_arg(args, "--artist", d.get(track, "tags.artist"))
-        add_arg(args, "--tracknumber", d.get(track, "tags.tracknumber"))
-
-        if multi_disc then
-          add_arg(args, "--discnumber", d.get(track, "tags.discnumber"))
-        end
-
-        add_arg(args, "--musicbrainz-releasetrackid", d.get(track, "tags.musicbrainz_releasetrackid"))
-        add_arg(args, "--musicbrainz-trackid", d.get(track, "tags.musicbrainz_trackid") or d.get(track, "tags.musicbrainz_recordingid"))
-        add_arg(args, "--musicbrainz-artistid", d.get(track, "tags.musicbrainz_artistid"))
-        add_arg(args, "--replaygain-track-gain", d.get(track, "tags.replaygain_track_gain"))
-        add_arg(args, "--lyrics", d.get(track, "tags.lyrics") or d.get(track, "tags.unsynced_lyrics"))
-      end
-
-      d.system(args, { stdio = "inherit" })
+    local cover_path = d.get(album, "images.main.1.source.file.path")
+    if cover_path then
+      add_arg(args, "--cover", d.fs.joinpath(dir, cover_path))
     end
+
+    local multi_disc = d.get(album, "objects.info.total_discs") > 1
+
+    for _, track in ipairs(tracks) do
+      add_arg(args, "--track", d.fs.joinpath(dir, track.location.path))
+      add_arg(args, "--album", d.get(album, "tags.album"))
+      add_arg(args, "--albumartist", d.get(album, "tags.albumartist"))
+      add_arg(args, "--date", d.get(album, "tags.date"))
+      add_arg(args, "--genre", d.get(album, "tags.genre"))
+      add_arg(args, "--comment", d.get(album, "tags.comment"))
+      add_arg(args, "--musicbrainz-albumid", d.get(album, "tags.musicbrainz_albumid"))
+      add_arg(args, "--musicbrainz-releasegroupid", d.get(album, "tags.musicbrainz_releasegroupid"))
+      add_arg(args, "--musicbrainz-albumartistid", d.get(album, "tags.musicbrainz_albumartistid"))
+      add_arg(args, "--releasetype", d.get(album, "tags.musicbrainz_releasetype"))
+      add_arg(args, "--releasecountry", d.get(album, "tags.releasecountry") or d.get(album, "tags.country"))
+      add_arg(args, "--barcode", d.get(album, "tags.barcode"))
+      add_arg(args, "--publisher", d.get(album, "tags.label"))
+      add_arg(args, "--catalognumber", d.get(album, "tags.catalognumber"))
+      add_arg(args, "--title", d.get(track, "tags.title"))
+      add_arg(args, "--artist", d.get(track, "tags.artist"))
+      add_arg(args, "--tracknumber", d.get(track, "tags.tracknumber"))
+
+      if multi_disc then
+        add_arg(args, "--discnumber", d.get(track, "tags.discnumber"))
+      end
+
+      add_arg(args, "--musicbrainz-releasetrackid", d.get(track, "tags.musicbrainz_releasetrackid"))
+      add_arg(args, "--musicbrainz-trackid", d.get(track, "tags.musicbrainz_trackid") or d.get(track, "tags.musicbrainz_recordingid"))
+      add_arg(args, "--musicbrainz-artistid", d.get(track, "tags.musicbrainz_artistid"))
+      add_arg(args, "--replaygain-track-gain", d.get(track, "tags.replaygain_track_gain"))
+      add_arg(args, "--lyrics", d.get(track, "tags.lyrics") or d.get(track, "tags.unsynced_lyrics"))
+    end
+
+    d.system(args, { stdio = "inherit" })
   end
 })
 
 datamile.action("rename", {
+  media = "album",
   label = "Rename Files",
   description = "Standardize track filenames according to metadata",
   run = function(ctx)
-    local is_auto = ctx.options:find("%-y") or ctx.options:find("%-%-auto")
-    for _, entry in ipairs(ctx.items) do
-      local args = { py_bin("rename"), "--path", entry.path }
-      if is_auto then
-        table.insert(args, "-y")
-      end
-      d.system(args, { stdio = ctx.isatty and "inherit" or "pipe" })
+    local args = { py_bin("rename"), "--path", entity_dir(ctx) }
+    if has_option(ctx, "--auto", "-y") then
+      table.insert(args, "-y")
     end
+    d.system(args, { stdio = ctx.isatty and "inherit" or "pipe" })
   end
 })
 
 datamile.action("lyrics", {
+  media = "album",
   label = "Fetch Lyrics",
   description = "Fetch track lyrics from Genius",
   run = function(ctx)
     local secrets = d.fs.read_dotenv("~/.secrets/datamile.env")
     local token = secrets and secrets.GENIUS_ACCESS_TOKEN
-    for _, entry in ipairs(ctx.items) do
-      local args = { py_bin("lyrics") }
-      add_arg(args, "--path", entry.path)
-      add_arg(args, "--token", token)
-      d.system(args, { stdio = "inherit" })
-    end
+    local args = { py_bin("lyrics") }
+    add_arg(args, "--path", entity_dir(ctx))
+    add_arg(args, "--token", token)
+    d.system(args, { stdio = "inherit" })
   end
 })
 
 datamile.action("search_cover", {
+  media = "album",
   label = "Search Cover",
   description = "Search high-res artwork on MusicHoarders",
   run = function(ctx)
-    for _, entry in ipairs(ctx.items) do
-      local artist = d.get(entry, "lock.album.tags.albumartist") or d.get(entry, "lock.album.tags.artist")
-      local album = d.get(entry, "lock.album.tags.album")
-      local args = { py_bin("search_cover") }
-      if artist and album then
-        add_arg(args, "--artist", artist)
-        add_arg(args, "--album", album)
-      else
-        add_arg(args, "--path", entry.path)
-      end
-      d.system(args, { detach = true })
+    local album = entity(ctx)
+    local artist = d.get(album, "tags.albumartist") or d.get(album, "tags.artist")
+    local title = d.get(album, "tags.album")
+    local args = { py_bin("search_cover") }
+    if artist and title then
+      add_arg(args, "--artist", artist)
+      add_arg(args, "--album", title)
+    else
+      add_arg(args, "--path", entity_dir(ctx))
     end
+    d.system(args, { detach = true })
   end
 })
 
 datamile.action("cover_metrics", {
+  media = "album",
   label = "Cover Metrics",
   description = "Calculate chroma and entropy for album cover",
   run = function(ctx)
-    local is_force = ctx.options:find("%-f") or ctx.options:find("%-%-force")
-    for _, entry in ipairs(ctx.items) do
-      local args = { rust_bin("calculate_cover_metrics"), "--path", entry.path }
-      if is_force then
-        table.insert(args, "--force")
-      end
-      d.system(args, { stdio = "inherit" })
+    local args = { rust_bin("calculate_cover_metrics"), "--path", entity_dir(ctx) }
+    if has_option(ctx, "--force", "-f") then
+      table.insert(args, "--force")
     end
+    d.system(args, { stdio = "inherit" })
   end
 })
 
@@ -336,39 +344,42 @@ datamile.action("mbs", {
       d.system({ launcher, url }, { detach = true })
     end
 
-    if #ctx.items > 0 then
-      for _, entry in ipairs(ctx.items) do
-        local artist = d.get(entry, "lock.album.tags.albumartist") or d.get(entry, "lock.album.tags.artist") or ""
-        local title = d.get(entry, "lock.album.tags.album") or ""
-        if artist ~= "" or title ~= "" then
-          search_mb(artist, title)
-        end
+    local album = entity(ctx)
+    if album then
+      local artist = d.get(album, "tags.albumartist") or d.get(album, "tags.artist") or ""
+      local title = d.get(album, "tags.album") or ""
+      if artist ~= "" or title ~= "" then
+        search_mb(artist, title)
+        return
       end
-    elseif ctx.options and ctx.options ~= "" then
-      local parts = d.str.split(ctx.options, " - ", true)
-      if #parts >= 2 then
-        search_mb(d.str.trim(parts[1]), d.str.trim(parts[2]))
-      else
-        search_mb("", d.str.trim(ctx.options))
-      end
+    end
+
+    local option = option_arg(ctx)
+    if option == "" then
+      return
+    end
+
+    local parts = d.str.split(option, " - ", true)
+    if #parts >= 2 then
+      search_mb(d.str.trim(parts[1]), d.str.trim(parts[2]))
+    else
+      search_mb("", d.str.trim(option))
     end
   end
 })
 
 datamile.action("css", {
+  media = "album",
   label = "Copy Search String",
   description = "Copy 'Artist - Album' search string to clipboard",
   run = function(ctx)
-    local target = ctx.items and ctx.items[1]
-    if not target then return end
-
-    local artist = d.get(target, "lock.album.tags.albumartist") or d.get(target, "lock.album.tags.artist") or ""
-    local title = d.get(target, "lock.album.tags.album") or ""
+    local album = entity(ctx)
+    local artist = d.get(album, "tags.albumartist") or d.get(album, "tags.artist") or ""
+    local title = d.get(album, "tags.album") or ""
 
     if artist ~= "" and title ~= "" then
       local query = string.format("%s - %s", artist, title)
-      local clip_cmd = { "wl-copy" }
-      d.system(clip_cmd, { stdin = query, detach = true })
+      d.system({ "wl-copy" }, { stdin = query, detach = true })
     end
   end
 })
@@ -377,7 +388,10 @@ datamile.action("cs", {
   label = "Cover Source",
   description = "Download cover image from URL",
   run = function(ctx)
-    local url = ctx.options:match("%S+")
+    local url = ctx.options[1]
+    if not url then
+      error("cs: URL argument is required in options")
+    end
     local ext = url:gsub("%?.*$", ""):match("(%.[^./\\]+)$") or ""
     local file = string.format("Digital Covers/source%d%s", os.time(), ext)
     d.system({ "mkdir", "-p", "Digital Covers" })
@@ -404,15 +418,15 @@ datamile.action("rts", {
       d.system({ "xdg-open", url }, { detach = true })
     end
 
-    if #ctx.items > 0 then
-      for _, entry in ipairs(ctx.items) do
-        local artist = d.get(entry, "lock.album.tags.albumartist") or d.get(entry, "lock.album.tags.artist") or ""
-        local title = d.get(entry, "lock.album.tags.album") or ""
-        local query = (artist ~= "" and title ~= "") and (artist .. " " .. title) or (artist .. title)
-        open_tracker(d.str.trim(query))
-      end
-    elseif ctx.options and ctx.options ~= "" then
-      open_tracker(d.str.trim(ctx.options))
+    local album = entity(ctx)
+    if album then
+      local artist = d.get(album, "tags.albumartist") or d.get(album, "tags.artist") or ""
+      local title = d.get(album, "tags.album") or ""
+      local query = (artist ~= "" and title ~= "") and (artist .. " " .. title) or (artist .. title)
+      open_tracker(d.str.trim(query))
+      return
     end
+
+    open_tracker(option_arg(ctx))
   end,
 })
