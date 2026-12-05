@@ -1,11 +1,18 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "dark",
   "defaultProvider": "openrouter",
   "defaultModel": "deepseek/deepseek-v4.1-flash-1017",
   "enabledModels": [
     "openrouter/deepseek/deepseek-v4.1-flash-1017",
-    "openrouter/z-ai/glm-5.3-flash"
+    "openrouter/google/gemini-4-neon"
+  ],
+  "modelThinkingLevels": {
+    "openrouter/deepseek/deepseek-v4.1-flash-1017": "high",
+    "openrouter/google/gemini-4-neon": "medium"
+  },
+  "defaultTools": [
+    "+codemode"
   ],
   "hideThinkingBlock": true,
   "compaction": {
