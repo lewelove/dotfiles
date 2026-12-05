@@ -48,7 +48,8 @@ datamile.action("open_folder", {
   label = "Open Album Folder",
   description = "Open media directory in file manager",
   run = function(ctx)
-    d.system({ "xdg-open", d.get(ctx.lock, ctx.media, "location", "path") }, { detach = true })
+    local lock_dir = d.get(ctx.lock, ctx.media, "location", "path")
+    d.system({ "xdg-open", lock_dir }, { detach = true })
   end
 })
 
@@ -57,10 +58,8 @@ datamile.action("open_lock", {
   label = "Open Lock",
   description = "Open the compiled lock in default viewer",
   run = function(ctx)
-    local lock = string.format("%s/%s.lock.json", d.get(ctx.lock, ctx.media, "location", "path"), ctx.media)
-    if d.fs.exists(lock) then
-      d.system({ "xdg-open", lock }, { detach = true })
-    end
+    local lock_dir = d.get(ctx.lock, ctx.media, "location", "path")
+    d.system({ "alacritty", "-e", "sh", "-c", "nvim " .. ctx.media .. ".lock.json" .. ' -s <(printf " e")' }, { cwd = lock_dir, detach = true })
   end
 })
 
@@ -111,7 +110,16 @@ datamile.action("collect", {
       "--format-album", "{albumartist} - {album}"
     }
 
-    d.system(args, { stdio = "inherit" })
+    -- The collect binary reads the Discogs token from the DISCOGS_TOKEN env
+    -- var, so the dotenv key is renamed when it is handed over.
+    local secrets = d.fs.read_dotenv("~/.secrets/discogs.env")
+    local token = secrets and secrets.DISCOGS_API_TOKEN
+    local opts = { stdio = "inherit" }
+    if token and token ~= "" then
+      opts.env = { DISCOGS_TOKEN = token }
+    end
+
+    d.system(args, opts)
   end
 })
 
@@ -233,7 +241,12 @@ datamile.action("embed", {
       add_arg(args, "--lyrics", d.get(track, "tags.lyrics") or d.get(track, "tags.unsynced_lyrics"))
     end
 
-    d.system(args, { stdio = "inherit" })
+    -- No terminal means nobody can answer the diff prompt, so skip it.
+    if not ctx.isatty then
+      table.insert(args, "-y")
+    end
+
+    d.system(args, { stdio = ctx.isatty and "inherit" or "pipe" })
   end
 })
 
@@ -343,7 +356,7 @@ datamile.action("mbs", {
       return
     end
 
-    local parts = d.str.split(option, " - ", true)
+    local parts = d.str.split(option, " - ", { plain = true })
     if #parts >= 2 then
       search_mb(d.str.trim(parts[1]), d.str.trim(parts[2]))
     else
@@ -369,6 +382,7 @@ datamile.action("css", {
 })
 
 datamile.action("cs", {
+  media = "album",
   label = "Cover Source",
   description = "Download cover image from URL",
   run = function(ctx)
@@ -387,30 +401,11 @@ datamile.action("rts", {
   label = "RuTracker Search",
   description = "Search album releases on RuTracker",
   run = function(ctx)
-    local function open_tracker(query)
-      if query == "" then return end
+    local id = ctx.lock and ctx.media and d.get(ctx.lock, ctx.media, "id")
+    local query = d.str.trim(id or ctx.options[1] or "")
+    if query == "" then return end
 
-      local enc = d.system({
-        "python3",
-        "-c",
-        "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]), end='')",
-        query,
-      })
-      if not enc.ok then return end
-
-      local url = "https://rutracker.org/forum/tracker.php?nm=" .. enc.stdout
-      d.system({ "xdg-open", url }, { detach = true })
-    end
-
-    local album = d.get(ctx.lock, ctx.media)
-    if album then
-      local artist = d.get(album, "tags.albumartist") or d.get(album, "tags.artist") or ""
-      local title = d.get(album, "tags.album") or ""
-      local query = (artist ~= "" and title ~= "") and (artist .. " " .. title) or (artist .. title)
-      open_tracker(d.str.trim(query))
-      return
-    end
-
-    open_tracker(d.str.trim(ctx.options[1] or ""))
+    local url = "https://rutracker.org/forum/tracker.php?nm=" .. d.str.uri_encode(query)
+    d.system({ "xdg-open", url }, { detach = true })
   end,
 })

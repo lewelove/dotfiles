@@ -2,7 +2,6 @@ datamile.library("apple_music", { media = "album", label = "Apple Music",
   groupers = {
     "year_added_applemusic",
     "genre",
-    "decade",
   },
   orders = {
     "date_added_applemusic",

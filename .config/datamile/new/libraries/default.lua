@@ -2,7 +2,6 @@ datamile.library( "all_albums", { media = "album", label = "All Albums",
   filters = {
     "main_library",
     "vapor_memory",
-    "signal_memory",
   },
   groupers = {
     "genre",

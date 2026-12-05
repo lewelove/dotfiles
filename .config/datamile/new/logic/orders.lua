@@ -22,8 +22,7 @@ datamile.order("year", { media = "album", label = "Year",
   reverse = true,
   sort = function(a)
     local date = d.get(a, "tags.date")
-    local id = d.get(a, "id")
-    return { date, id }
+    return date
   end,
 })
 

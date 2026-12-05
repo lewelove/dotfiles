@@ -46,9 +46,9 @@ datamile.shelf("virtual", { media = "album", label = "Virtual Albums",
   end,
 })
 
-local ambient50 = d.fs.read_lines(
+local ambient50 = d.tbl.invert(d.fs.read_lines(
   d.fs.joinpath(REGISTRY.config_dir, "shelves/Ambient50.txt")
-)
+))
 
 datamile.shelf("ambient50", { media = "album", label = "Ambient 50",
   match = function(a)

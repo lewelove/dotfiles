@@ -10,7 +10,7 @@ local album = d.media.root("album", {
   init = LIB,
 
   select = function(dir)
-    return d.fs.roots(dir, { markers = { "album.toml", "virtual.toml" } })
+    return d.fs.roots(dir, { "album.toml", "virtual.toml" }, { prune = true })
   end,
 
   -- Loads every source the tags, objects, and image below read.
@@ -29,10 +29,16 @@ local album = d.media.root("album", {
     ctx.discogs = d.fs.read_json(d.fs.joinpath(ctx.path, "Info/discogs_master.json"))
     ctx.files = audio_files(ctx.path)
     ctx.sorted = sorted_entries(ctx.entries)
-    ctx.cover = d.fs.first(ctx.path, {
-      "cover.png", "cover.jpg", "cover.jpeg",
-      "folder.png", "folder.jpg", "folder.jpeg",
+    -- Cover image: the first file in natural order among the cover
+    -- extensions. `cover.jpg` sorts before `folder.png`, and a folder with no
+    -- cover gives `nil`.
+    local covers = d.fs.files(ctx.path, {
+      ext = { "png", "jpg", "jpeg" },
+      paths_only = true,
     })
+    ctx.cover = covers[1]
+    -- Header only: width, height and format, or nil when there is no cover.
+    ctx.cover_info = d.fs.read_image(ctx.cover)
     ctx.date_added = earliest_date(ctx.history)
 
     -- One disc per distinct discnumber in the manifest; at least one.
@@ -69,75 +75,56 @@ local album = d.media.root("album", {
   nodes = { "track" },
 })
 
--- Albumartist, falling back to artist.
 album.tag("albumartist", function(ctx)
   return d.fn.coalesce(ctx.album.albumartist, ctx.album.artist)
 end)
 
--- Album title.
 album.tag("album", function(ctx) return ctx.album.album end)
 
--- Release date, falling back to release_date.
 album.tag("date", function(ctx)
   return d.fn.coalesce(ctx.album.date, ctx.album.release_date)
 end)
 
--- Every artist credited on the album, as a list.
 album.tag("albumartists", function(ctx) return ctx.album.albumartists end)
 
--- Release format (CD, vinyl, digital, ...).
 album.tag("media", function(ctx) return ctx.album.media end)
 
--- User collection this album belongs to.
 album.tag("collection", function(ctx) return ctx.album.collection end)
 
--- Shelves this album appears on.
 album.tag("shelves", function(ctx) return ctx.album.shelves end)
 
--- User's own year for the album, distinct from the release date.
 album.tag("my_year", function(ctx) return ctx.album.my_year end)
 
--- Album-level ReplayGain gain.
 album.tag("replaygain_album_gain", function(ctx) return ctx.album.replaygain_album_gain end)
 
--- Genres from the manifest, or a single "Unknown" so the field is never empty.
 album.tag("genre", function(ctx)
   return d.fn.coalesce(ctx.album.genre, { "Unknown" })
 end)
 
--- Styles from the Discogs master response.
 album.tag("styles", function(ctx) return ctx.discogs and ctx.discogs.styles end)
 
--- User override for the credited album artist.
 album.tag("custom_albumartist", function(ctx)
   return d.fn.coalesce(ctx.album.custom_albumartist, ctx.album.artistartist, ctx.album.albumartist)
 end)
 
--- Mean chroma of the cover, from the cover metrics file.
 album.tag("cover_chroma", function(ctx) return ctx.metrics and ctx.metrics.chroma end)
 
--- Mean entropy of the cover, from the cover metrics file.
 album.tag("cover_entropy", function(ctx) return ctx.metrics and ctx.metrics.entropy end)
 
--- Path relative to the library root, so ids stay stable when the mount moves.
 album.tag("path", function(ctx) return d.fs.relpath(LIB, ctx.path) end)
 
--- MusicBrainz release id, from the fetched release or the manifest.
 album.tag("musicbrainz_albumid", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "id"), ctx.album.musicbrainz_albumid)
 end)
 
--- MusicBrainz release-group id.
 album.tag("musicbrainz_releasegroupid", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "release-group.id"), ctx.album.musicbrainz_releasegroupid)
 end)
 
--- MusicBrainz album artist id.
 album.tag("musicbrainz_albumartistid", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "artist-credit.1.artist.id"), ctx.album.musicbrainz_albumartistid)
 end)
 
--- Primary and secondary release types joined with "; ".
 album.tag("musicbrainz_releasetype", function(ctx)
   local primary = ctx.mb and d.get(ctx.mb, "release-group.primary-type")
   local secondary = ctx.mb and d.get(ctx.mb, "release-group.secondary-types")
@@ -147,17 +134,14 @@ album.tag("musicbrainz_releasetype", function(ctx)
   return d.fn.coalesce(primary, ctx.album.musicbrainz_releasetype)
 end)
 
--- Release country, from MusicBrainz or the manifest.
 album.tag("releasecountry", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "country"), ctx.album.country)
 end)
 
--- Label name.
 album.tag("label", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "label-info.1.label.name"), ctx.album.label)
 end)
 
--- Catalog number.
 album.tag("catalognumber", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "label-info.1.catalog-number"), ctx.album.catalognumber)
 end)
@@ -170,7 +154,7 @@ album.tag("comment", function(ctx)
   local catalog = ctx.album.catalognumber or ""
 
   if country == "" and label == "" and catalog == "" then
-    return d.fn.type_check(ctx.album.comment, "string")
+    return d.fn.check(ctx.album.comment, "string")
   end
 
   local date = ctx.album.release_date or ""
@@ -195,11 +179,10 @@ for _, key in ipairs({
   "date_added_datamile_unknown",
 }) do
   album.tag(key, function(ctx)
-    return d.fn.type_check(ctx.history[key], "datetime")
+    return d.fn.check(ctx.history[key], "datetime")
   end)
 end
 
--- Totals the album grid shows without opening the drawer.
 album.object("info", function(ctx)
   return {
     virtual = ctx.virtual,
@@ -245,11 +228,18 @@ album.object("colors", function(ctx)
   return { background = background, foreground = colors.foreground }
 end)
 
--- Main cover, cropped square at 1080 and resized with catmullrom.
+-- Main cover: a square cropped to the source short edge, never upscaled and
+-- never larger than 1440. A cover already that small stays an identity copy.
 album.image("main", function(ctx)
+  local info = ctx.cover_info
+  if not info then
+    return nil
+  end
+
+  local side = math.min(info.width, info.height, 1440)
+
   return {
-    fit = { "crop", 1080, 1080 },
-    filter = "catmullrom",
+    edit = { fit = { "crop", side, side }, filter = "catmullrom" },
     sources = ctx.cover,
   }
 end)
@@ -296,65 +286,39 @@ local tracks = d.media.node("track", {
   end,
 })
 
--- Artist, inherited from the album when the track has none.
-tracks.tag("artist", function(ctx) return ctx.merged.artist end)
+tracks.tag("artist", function(ctx)
+  local album = ctx.parent.album
+  return d.fn.coalesce(ctx.entry.artist, album.albumartist, album.artist)
+end)
 
--- Album artist, inherited from the album.
-tracks.tag("albumartist", function(ctx) return ctx.merged.albumartist end)
-
--- Album title, inherited from the album.
-tracks.tag("album", function(ctx) return ctx.merged.album end)
-
--- Track title.
 tracks.tag("title", function(ctx) return ctx.merged.title end)
 
--- Release date, inherited from the album.
-tracks.tag("date", function(ctx) return ctx.merged.date end)
-
--- Genre, inherited from the album.
-tracks.tag("genre", function(ctx) return ctx.merged.genre end)
-
--- Composer credit.
-tracks.tag("composer", function(ctx) return ctx.merged.composer end)
-
--- CD-table database id.
-tracks.tag("ctdbid", function(ctx)
-  return d.fn.type_check(ctx.merged.ctdbid, "string")
-end)
-
--- Whether the track has no vocals.
 tracks.tag("instrumental", function(ctx)
-  return d.fn.type_check(ctx.merged.instrumental, "boolean")
+  return d.fn.check(ctx.merged.instrumental, "boolean")
 end)
 
--- Track-level ReplayGain gain.
 tracks.tag("replaygain_track_gain", function(ctx)
-  return d.fn.type_check(ctx.merged.replaygain_track_gain, "string")
+  return d.fn.check(ctx.merged.replaygain_track_gain, "string")
 end)
 
--- Track number, normalized to its leading integer.
 tracks.tag("tracknumber", function(ctx)
   local value = ctx.merged.tracknumber
   return value ~= nil and (d.str.leading_int(tostring(value)) or value) or nil
 end)
 
--- Disc number, normalized to its leading integer.
 tracks.tag("discnumber", function(ctx)
   local value = ctx.merged.discnumber
   return value ~= nil and (d.str.leading_int(tostring(value)) or value) or nil
 end)
 
--- MusicBrainz release-track id, from the matched release track or the manifest.
 tracks.tag("musicbrainz_releasetrackid", function(ctx)
   return d.fn.coalesce(ctx.mb and d.get(ctx.mb, "id"), ctx.merged.musicbrainz_releasetrackid)
 end)
 
--- MusicBrainz recording id, from the matched release track.
 tracks.tag("musicbrainz_recordingid", function(ctx)
   return ctx.mb and d.get(ctx.mb, "recording.id")
 end)
 
--- MusicBrainz artist id, from the matched release track.
 tracks.tag("musicbrainz_artistid", function(ctx)
   return ctx.mb and d.get(ctx.mb, "artist-credit.1.artist.id")
 end)
