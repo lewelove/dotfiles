@@ -8,6 +8,11 @@ datamile = {
   ]
 }
 
+skills = {
+  run = "repomix ~/dev/cloned/matt-pocock-skills/skills/engineering/ ~/dev/cloned/matt-pocock-skills/skills/productivity/ --quiet",
+  paste = [ "~/Folders/XML Packed/~-dev-cloned-matt-pocock-skills-skills-engineering.xml" ]
+}
+
 nix-tree = {
   run = "repomix ~/nix-tree --quiet",
   paste = [ "~/Folders/XML Packed/~-nix-tree.xml" ]
