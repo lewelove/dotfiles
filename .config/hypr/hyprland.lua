@@ -4,7 +4,7 @@ _G.x = require("presets")
 
 hl.on("hyprland.start", function ()
   hl.exec_cmd("systemctl --user start graphical-session.target")
-  hl.dispatch(hl.dsp.focus({ workspace = "D" }))
+  hl.dispatch(hl.dsp.focus({ workspace = "name:D" }))
 end)
 
 require("visuals")
