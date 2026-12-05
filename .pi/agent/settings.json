@@ -11,5 +11,17 @@
   "compaction": {
     "enabled": true
   },
+  "npmCommand": [
+    "bun"
+  ],
+  "packages": [
+    {
+      "source": "git:github.com/mattpocock/skills",
+      "skills": [
+        "skills/engineering/*",
+        "skills/productivity/*"
+      ]
+    }
+  ],
   "httpProxy": "http://10.0.2.2:20171"
 }
