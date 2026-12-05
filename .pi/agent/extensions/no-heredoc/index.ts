@@ -13,8 +13,8 @@ import { isToolCallEventType } from "@earendil-works/pi-coding-agent";
 import { hasHeredoc } from "./detector.ts";
 
 const REASON =
-  "No heredoc: write file content with edit or write, and read files with read. " +
-  "For a commit message, write the file and pass it to `git commit -F <path>`.";
+  "No heredoc: write file content with `edit` or `write` tools, and read files with `read`. " +
+  "For a commit message, write the `/tmp/git-commit-msg.txt` file and pass it to `git commit -F <path>`.";
 
 export default function (pi: ExtensionAPI) {
   pi.on("tool_call", (event) => {
