@@ -41,18 +41,18 @@
     "file.export.exportAs": {
       "embedProfile": true,
       "format": "png",
-      "height": 2250.0,
+      "height": 7223.0,
       "lockAspect": true,
       "lossless": true,
       "metadata": "none",
       "profile": "document",
       "quality": 85.0,
       "resample": "bicubicAutomatic",
-      "scale": 40.33477866290209,
-      "sizing": "pixels",
+      "scale": 100.0,
+      "sizing": "scale",
       "tgaBits": "auto",
       "transparency": true,
-      "width": 4000.0
+      "width": 7223.0
     },
     "file.new": {
       "__resUnit": "in",
@@ -90,11 +90,11 @@
       ],
       "points": [
         [
-          70.0,
+          225.0,
           0.0
         ],
         [
-          255.0,
+          238.0,
           255.0
         ]
       ],
@@ -195,7 +195,7 @@
   "export": {
     "convertToSrgb": true,
     "jpegQuality": 85,
-    "lastFolder": "/home/lewelove/Folders/Wallpapers",
+    "lastFolder": "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Devo - Q. Are We Not Men_ A. We Are Devo!/Digital Covers",
     "metadata": "copyright",
     "quickExportFormat": "png",
     "quickExportLocation": "ask",
@@ -216,6 +216,14 @@
     "rasterizeSvgGroupsDeeperThan": 100,
     "recentFileCount": 20,
     "recentFiles": [
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Devo - Q. Are We Not Men_ A. We Are Devo!/Digital Covers/Devo - Q. Are We Not Men A. We Are Devo! [2473 750].psd",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Harold Budd & Brian Eno - The Pearl/Digital Covers/source20260408.psd",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/The Caretaker - Take Care, It's a Desert Out There/Digital Covers/source1796301608.psd",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/The Cure - Disintegration/Digital Covers/Disintegration.psd",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Gary Numan - Telekon/Digital Covers/source1787523163.psd",
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Lou Reed - Metal Machine Music/Digital Covers/source1796147801.psd",
+      "/home/lewelove/.cache/datamile/images/-0KICrA0rO8E-1RC/master.qoi",
+      "/home/lewelove/Documents/AyuGram/handsign.psd",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Devo - Duty Now For The Future/Digital Covers/source1795533685.psd",
       "/home/lewelove/source1795533685.psd",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Tubeway Army - Replicas/Digital Covers/source1787522995+curves.png",
@@ -227,15 +235,7 @@
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Virtual Albums/Orchid - Orchid/Digital Covers/source1793881850.jpg",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Virtual Albums/Merchant Ships - For Cameron/Digital Covers/source1793881682.jpg",
       "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Aphex Twin - Richard D. James Album [1996 GB Warp WARPCD43]/Digital Covers/source1793774498.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Aphex Twin - ...I Care Because You Do/Digital Covers/source1793774037.jpg",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Aphex Twin - Richard D. James Album [1996 GB Warp WARPCD43]/Digital Covers/Richard D. James Album_.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Neu! - Neu!/Digital Covers/Neu!.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Virtual Albums/The British Expeditionary Force - Chapter Two_ Konstellation Neu/Digital Covers/source1793374209.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Virtual Albums/Neu! - Neu! 86/Digital Covers/source1793372701.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Neu! - Neu!/Digital Covers/source1793362311.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! '75/Digital Covers/source1793362311.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! 2/Digital Covers/source1793361303_0.psd",
-      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/[LP] Collection/[LP] Neu! - Neu! '75/Digital Covers/source1793362311.jpg"
+      "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/Lossless Album Collection/Aphex Twin - ...I Care Because You Do/Digital Covers/source1793774037.jpg"
     ],
     "recoverOnLaunch": true,
     "saveInBackground": true
@@ -255,9 +255,13 @@
     "zoomWithScrollWheel": false
   },
   "groupTools": [
-    "Move",
+    "Gradient",
     "Crop",
-    "RectMarquee"
+    "Move",
+    "RectMarquee",
+    "Brush",
+    "CurvaturePen",
+    "ObjectSelection"
   ],
   "guidesGridAndSlices": {
     "gridColor": "#8c8c8c",
@@ -372,7 +376,7 @@
       "flipX": false,
       "flipY": false,
       "flow": 1.0,
-      "hardness": 0.20999999344348907,
+      "hardness": 1.0,
       "locks": {
         "buildUp": false,
         "colorDynamics": false,
@@ -394,6 +398,7 @@
         "loadAfterStroke": true,
         "mix": 0.5,
         "sampleAllLayers": false,
+        "solidColorsOnly": false,
         "wet": 0.5
       },
       "mode": "Normal",
@@ -508,7 +513,7 @@
         },
         "tiltScale": 0.0
       },
-      "size": 15.0,
+      "size": 4.0,
       "smoothing": {
         "adjustForZoom": true,
         "amount": 0.10000000149011612,
@@ -11654,6 +11659,9 @@
     "sharpenFor": "none",
     "writeXmpSidecars": true
   },
+  "recentColors": [
+    "#000000"
+  ],
   "scratchDisks": {
     "disks": [
       {
@@ -11666,7 +11674,7 @@
     "bindings": [],
     "enabled": false
   },
-  "selectedTool": "Move",
+  "selectedTool": "Gradient",
   "shortcutSet": "",
   "shortcutSets": {},
   "shortcuts": {},
@@ -11754,6 +11762,7 @@
           "loadAfterStroke": true,
           "mix": 0.5,
           "sampleAllLayers": false,
+          "solidColorsOnly": false,
           "wet": 0.5
         },
         "mode": "Normal",
@@ -11982,316 +11991,6 @@
         },
         "wetEdges": false
       },
-      "Brush": {
-        "aliased": false,
-        "angle": 0.0,
-        "background": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "behind": false,
-        "buildUp": false,
-        "buildUpRate": 20.0,
-        "color": [
-          0.0,
-          0.0,
-          0.0,
-          1.0
-        ],
-        "colorDynamics": {
-          "brightnessJitter": 0.0,
-          "enabled": false,
-          "fgBg": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "hueJitter": 0.0,
-          "perTip": true,
-          "purity": 0.0,
-          "saturationJitter": 0.0
-        },
-        "dualBrush": {
-          "angle": 0.0,
-          "bothAxes": false,
-          "count": 1,
-          "enabled": false,
-          "flip": false,
-          "hardness": 1.0,
-          "mode": "multiply",
-          "roundness": 1.0,
-          "scatter": 0.0,
-          "size": 20.0,
-          "spacing": 0.25,
-          "tip": "round"
-        },
-        "erase": false,
-        "flipX": false,
-        "flipY": false,
-        "flow": 1.0,
-        "hardness": 1.0,
-        "locks": {
-          "buildUp": false,
-          "colorDynamics": false,
-          "dualBrush": false,
-          "noise": false,
-          "pose": false,
-          "protectTexture": false,
-          "scattering": false,
-          "shapeDynamics": false,
-          "smoothing": false,
-          "texture": false,
-          "transfer": false,
-          "wetEdges": false
-        },
-        "mixer": {
-          "cleanAfterStroke": true,
-          "flow": 1.0,
-          "load": 0.5,
-          "loadAfterStroke": true,
-          "mix": 0.5,
-          "sampleAllLayers": false,
-          "wet": 0.5
-        },
-        "mode": "Normal",
-        "noise": false,
-        "opacity": 1.0,
-        "pose": {
-          "enabled": false,
-          "overridePressure": false,
-          "overrideRotation": false,
-          "overrideTilt": false,
-          "overrideTiltX": false,
-          "overrideTiltY": false,
-          "pressure": 1.0,
-          "rotation": 0.0,
-          "tiltX": 0.0,
-          "tiltY": 0.0
-        },
-        "pressureOpacity": false,
-        "pressureSize": false,
-        "protectTexture": false,
-        "roundness": 1.0,
-        "scattering": {
-          "bothAxes": false,
-          "count": 1,
-          "countJitter": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "enabled": false,
-          "scatter": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          }
-        },
-        "seed": 0,
-        "shapeDynamics": {
-          "angle": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "brushProjection": false,
-          "enabled": false,
-          "flipXJitter": false,
-          "flipYJitter": false,
-          "roundness": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "size": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "tiltScale": 0.0
-        },
-        "size": 25.0,
-        "smoothing": {
-          "adjustForZoom": true,
-          "amount": 0.10000000149011612,
-          "catchUp": true,
-          "catchUpOnEnd": true,
-          "enabled": true,
-          "pulledString": false
-        },
-        "spacing": 0.05000000074505806,
-        "spacingEnabled": true,
-        "texture": {
-          "brightness": 0.0,
-          "contrast": 0.0,
-          "depth": 1.0,
-          "depthJitter": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "eachTip": false,
-          "enabled": false,
-          "invert": false,
-          "mode": "multiply",
-          "pattern": {
-            "procedural": {
-              "seed": 1,
-              "size": 128,
-              "style": "paper"
-            }
-          },
-          "scale": 1.0
-        },
-        "tip": "round",
-        "transfer": {
-          "enabled": false,
-          "flow": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "mix": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "opacity": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          },
-          "wetness": {
-            "control": "off",
-            "curve": [
-              [
-                0.0,
-                0.0
-              ],
-              [
-                1.0,
-                1.0
-              ]
-            ],
-            "fadeSteps": 25,
-            "jitter": 0.0,
-            "minimum": 0.0
-          }
-        },
-        "wetEdges": false
-      },
       "CloneStamp": {
         "aliased": false,
         "angle": 0.0,
@@ -12374,6 +12073,7 @@
           "loadAfterStroke": true,
           "mix": 0.5,
           "sampleAllLayers": false,
+          "solidColorsOnly": false,
           "wet": 0.5
         },
         "mode": "Normal",
@@ -12684,6 +12384,7 @@
           "loadAfterStroke": true,
           "mix": 0.5,
           "sampleAllLayers": false,
+          "solidColorsOnly": false,
           "wet": 0.5
         },
         "mode": "Normal",
@@ -12994,6 +12695,7 @@
           "loadAfterStroke": true,
           "mix": 0.5,
           "sampleAllLayers": false,
+          "solidColorsOnly": false,
           "wet": 0.5
         },
         "mode": "Normal",
@@ -13304,6 +13006,7 @@
           "loadAfterStroke": true,
           "mix": 0.5,
           "sampleAllLayers": false,
+          "solidColorsOnly": false,
           "wet": 0.5
         },
         "mode": "Normal",
@@ -13531,16 +13234,353 @@
           }
         },
         "wetEdges": false
+      },
+      "SpotHealing": {
+        "aliased": false,
+        "angle": 0.0,
+        "background": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "behind": false,
+        "buildUp": false,
+        "buildUpRate": 20.0,
+        "color": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "colorDynamics": {
+          "brightnessJitter": 0.0,
+          "enabled": false,
+          "fgBg": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "hueJitter": 0.0,
+          "perTip": true,
+          "purity": 0.0,
+          "saturationJitter": 0.0
+        },
+        "dualBrush": {
+          "angle": 0.0,
+          "bothAxes": false,
+          "count": 1,
+          "enabled": false,
+          "flip": false,
+          "hardness": 1.0,
+          "mode": "multiply",
+          "roundness": 1.0,
+          "scatter": 0.0,
+          "size": 20.0,
+          "spacing": 0.25,
+          "tip": "round"
+        },
+        "erase": false,
+        "flipX": false,
+        "flipY": false,
+        "flow": 1.0,
+        "hardness": 0.20999999344348907,
+        "locks": {
+          "buildUp": false,
+          "colorDynamics": false,
+          "dualBrush": false,
+          "noise": false,
+          "pose": false,
+          "protectTexture": false,
+          "scattering": false,
+          "shapeDynamics": false,
+          "smoothing": false,
+          "texture": false,
+          "transfer": false,
+          "wetEdges": false
+        },
+        "mixer": {
+          "cleanAfterStroke": true,
+          "flow": 1.0,
+          "load": 0.5,
+          "loadAfterStroke": true,
+          "mix": 0.5,
+          "sampleAllLayers": false,
+          "solidColorsOnly": false,
+          "wet": 0.5
+        },
+        "mode": "Normal",
+        "noise": false,
+        "opacity": 1.0,
+        "pose": {
+          "enabled": false,
+          "overridePressure": false,
+          "overrideRotation": false,
+          "overrideTilt": false,
+          "overrideTiltX": false,
+          "overrideTiltY": false,
+          "pressure": 1.0,
+          "rotation": 0.0,
+          "tiltX": 0.0,
+          "tiltY": 0.0
+        },
+        "pressureOpacity": false,
+        "pressureSize": false,
+        "protectTexture": false,
+        "roundness": 1.0,
+        "scattering": {
+          "bothAxes": false,
+          "count": 1,
+          "countJitter": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "enabled": false,
+          "scatter": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          }
+        },
+        "seed": 0,
+        "shapeDynamics": {
+          "angle": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "brushProjection": false,
+          "enabled": false,
+          "flipXJitter": false,
+          "flipYJitter": false,
+          "roundness": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "size": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "tiltScale": 0.0
+        },
+        "size": 15.0,
+        "smoothing": {
+          "adjustForZoom": true,
+          "amount": 0.10000000149011612,
+          "catchUp": true,
+          "catchUpOnEnd": true,
+          "enabled": true,
+          "pulledString": false
+        },
+        "spacing": 0.05000000074505806,
+        "spacingEnabled": true,
+        "texture": {
+          "brightness": 0.0,
+          "contrast": 0.0,
+          "depth": 1.0,
+          "depthJitter": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "eachTip": false,
+          "enabled": false,
+          "invert": false,
+          "mode": "multiply",
+          "pattern": {
+            "procedural": {
+              "seed": 1,
+              "size": 128,
+              "style": "paper"
+            }
+          },
+          "scale": 1.0
+        },
+        "tip": "round",
+        "transfer": {
+          "enabled": false,
+          "flow": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "mix": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "opacity": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          },
+          "wetness": {
+            "control": "off",
+            "curve": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "fadeSteps": 25,
+            "jitter": 0.0,
+            "minimum": 0.0
+          }
+        },
+        "wetEdges": false
       }
     },
-    "owner": "SpotHealing"
+    "owner": "Brush"
+  },
+  "toolColors": {
+    "background": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "cmykPicks": [],
+    "foreground": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "maskBackground": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "maskForeground": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
   },
   "toolOptions": {
-    "crop_custom_ratio_height": 9.0,
-    "crop_custom_ratio_width": 16.0,
-    "crop_ratio": "16:9",
+    "crop_custom_ratio_height": 1.0,
+    "crop_custom_ratio_width": 1.0,
+    "crop_ratio": "1:1",
     "eyedropper_size": 5,
-    "fill_opacity": 30.0,
     "remove_after_each_stroke": false,
     "sample_all": {
       "blur": false,
@@ -13619,6 +13659,7 @@
   "userDictionary": [],
   "version": 2,
   "viewExtras": {
+    "extras": false,
     "show": {
       "pixelGrid": false
     }
