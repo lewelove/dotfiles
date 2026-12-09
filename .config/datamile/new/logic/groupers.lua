@@ -7,7 +7,7 @@ local chroma_order = {
 }
 
 datamile.grouper("genre", { media = "album", label = "Genre",
-  select = function(a) return d.get(a, "tags.genre") or "Unknown" end,
+  select = function(a) return d.get(a, "tags.genre") .. "" or "Unknown" end,
 })
 
 datamile.grouper("styles", { media = "album", label = "Styles",

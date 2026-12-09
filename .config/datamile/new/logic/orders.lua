@@ -38,9 +38,15 @@ datamile.order("cover_hash", { media = "album", label = "Cover Hash",
   sort = function(a) return d.get(a, "images.main.1.address") or "" end,
 })
 
-datamile.order("random", { media = "album", label = "Random",
-  sort = function(a) return "0" end,
+datamile.order("cover_mtime", { media = "album", label = "Cover Mtime",
+  sort = function(a)
+    return tonumber(d.get(a, "images.main.1.source.file.mtime")) or 0
+  end,
 })
+
+-- datamile.order("random", { media = "album", label = "Random",
+--   sort = function(a) return "0" end,
+-- })
 
 datamile.order("chroma", { media = "album", label = "Chroma",
   reverse = true,
@@ -68,14 +74,12 @@ datamile.order("last_edited", { media = "album", label = "Last Edited",
   sort = function(a)
     local max_mtime = 0
 
-    local album_mtime = tonumber(d.get(a, "location.mtime")) or 0
-    if album_mtime > max_mtime then max_mtime = album_mtime end
-
-    local tracks = d.get(a, "nodes.tracks")
+    -- The album root is a directory, so the lock stores no mtime for it.
+    -- Track nodes are files and each one carries a mtime.
+    local tracks = d.get(a, "nodes.track")
     if type(tracks) == "table" then
       for _, t in ipairs(tracks) do
-        local raw = d.get(t, "location.mtime")
-        local mtime = tonumber(raw) or 0
+        local mtime = tonumber(d.get(t, "location.mtime")) or 0
         if mtime > max_mtime then max_mtime = mtime end
       end
     end

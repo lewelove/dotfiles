@@ -21,10 +21,10 @@ datamile.library( "all_albums", { media = "album", label = "All Albums",
     "date_added",
     "duration",
     "cover_hash",
+    "cover_mtime",
     "chroma",
     "entropy",
     "last_edited",
-    "random",
   },
   match = function(a)
     return true

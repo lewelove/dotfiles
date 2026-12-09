@@ -4,7 +4,7 @@
 
 local LIB = library_root()
 
-local album = d.media.root("album", {
+local album = d.media("album", {
   -- Discovery starts at the mounted library root and keeps every dir that
   -- carries an album manifest or a virtual marker.
   init = LIB,
@@ -236,6 +236,7 @@ album.image("main", function(ctx)
     return nil
   end
 
+  -- local side = 1440
   local side = math.min(info.width, info.height, 1440)
 
   return {
@@ -244,7 +245,7 @@ album.image("main", function(ctx)
   }
 end)
 
-local tracks = d.media.node("track", {
+local tracks = d.node("track", {
   -- Resolves one track: its manifest entry, merged tags, MusicBrainz record,
   -- audio physics, and lyrics file.
   ctx = function(ctx)
