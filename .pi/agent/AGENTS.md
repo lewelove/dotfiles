@@ -2,8 +2,6 @@
 
 ## NixOS environment
 
-This machine is a sandboxed MicroVM guest called `box` running NixOS (`~/nix-tree/hosts/box/box.nix`) within a NixOS host called `home` (`~/nix-tree/hosts/home/home.nix`). You don't have access to any of my secrets or my ssh keys, acknowledge that when trying to use them (e.g. `git push`, etc.).
-
 When testing the Nix configuration, prefer using `nix eval` (option values, derivations, paths) instead of `nix build`/`nixos-rebuild switch`. Build wastes time and traffic.
 
 ## Always Answer in Simple English
