@@ -8,7 +8,12 @@ const TIER_SUFFIX = /:(fp8|fp4|mxfp4|flex|nitro|floor)$/;
 
 const PROVIDER_PINS: Record<
   string,
-  { order: string[]; allowFallbacks?: boolean }
+  {
+    order: string[];
+    allowFallbacks?: boolean;
+    strictTools?: boolean;
+    maxTokens?: number;
+  }
 > = {
   "deepseek/deepseek-v4.1-flash-1017": {
     order: [
@@ -20,10 +25,14 @@ const PROVIDER_PINS: Record<
   },
   "deepseek/deepseek-v4.1-flash-1214": {
     order: [
-      "crusoe/fp8",
+      "deepinfra/fp8",
+      // "parasail/fp8",
+      // "crusoe/fp8",
       // "relace/fp4",
     ],
     allowFallbacks: false,
+    // DeepInfra allows at most 393216 output tokens.
+    maxTokens: 393216,
   },
   "google/gemini-4-neon": {
     order: ["google-ai-studio/flex"],
@@ -37,7 +46,24 @@ function tierOf(order: string[]): string | undefined {
   return suffix && TIERS.includes(suffix) ? suffix : undefined;
 }
 
-type ChatPayload = { model?: string } & Record<string, unknown>;
+type ChatTool = {
+  function?: { strict?: boolean } & Record<string, unknown>;
+} & Record<string, unknown>;
+
+type ChatPayload = {
+  model?: string;
+  tools?: ChatTool[];
+  max_tokens?: number;
+  max_completion_tokens?: number;
+} & Record<string, unknown>;
+
+/** Turn off strict tool mode. Pinned endpoints often do not support it. */
+function withoutStrictTools(tools: ChatTool[] | undefined): ChatTool[] | undefined {
+  return tools?.map((tool) => {
+    if (tool.function?.strict !== true) return tool;
+    return { ...tool, function: { ...tool.function, strict: false } };
+  });
+}
 
 export default function (pi: ExtensionAPI) {
   pi.on("before_provider_request", (event) => {
@@ -50,9 +76,22 @@ export default function (pi: ExtensionAPI) {
     }
 
     const tier = tierOf(pin.order);
+    const tools = pin.strictTools ? payload.tools : withoutStrictTools(payload.tools);
+
+    // Lower the output limit if the pinned provider allows less.
+    const maxTokensPatch: Partial<ChatPayload> = {};
+    const limit = pin.maxTokens;
+    for (const key of ["max_tokens", "max_completion_tokens"] as const) {
+      const value = payload[key];
+      if (limit !== undefined && value !== undefined && value > limit) {
+        maxTokensPatch[key] = limit;
+      }
+    }
 
     return {
       ...payload,
+      ...(payload.tools ? { tools } : {}),
+      ...maxTokensPatch,
       model: tier ? `${model}:${tier}` : model,
       provider: {
         order: pin.order,

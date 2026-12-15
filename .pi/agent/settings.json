@@ -1,14 +1,14 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "defaultProvider": "openrouter",
-  "defaultModel": "deepseek/deepseek-v4.1-flash-1017",
+  "defaultModel": "deepseek/deepseek-v4.1-flash-1214",
   "enabledModels": [
-    "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "openrouter/deepseek/deepseek-v4.1-flash-1214",
     "openrouter/google/gemini-4-neon"
   ],
   "modelThinkingLevels": {
-    "openrouter/deepseek/deepseek-v4.1-flash-1017": "high",
+    "openrouter/deepseek/deepseek-v4.1-flash-1214": "high",
     "openrouter/google/gemini-4-neon": "medium"
   },
   "defaultTools": [
@@ -29,6 +29,5 @@
         "skills/productivity/*"
       ]
     }
-  ],
-  "httpProxy": "http://10.0.2.2:20171"
+  ]
 }
