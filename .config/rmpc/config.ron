@@ -33,6 +33,7 @@
         clear: true,
         global: {
             ":":       CommandMode,
+            "<Space>": TogglePause,
             "<Tab>":   NextTab,
             "<S-Tab>": PreviousTab,
             "1":       SwitchToTab("Queue"),
