@@ -95,7 +95,9 @@ local LIBRARY_ROOTS = {
 }
 
 function library_root()
-  local host = d.str.trim(d.system({ "hostname" }).stdout)
+  -- Read the kernel file instead of running hostname, so the call works in a
+  -- service whose PATH has no hostname binary.
+  local host = d.str.trim(d.fs.read("/proc/sys/kernel/hostname"))
   local root = LIBRARY_ROOTS[host]
   if not root then
     error(string.format("no library root for host '%s'", host))
