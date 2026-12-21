@@ -1,8 +1,8 @@
-datamile.filter("default", { media = "album", label = "Default",
+datamile.filter("default", { reads = "album", label = "Default",
   match = function(a) return true end,
 })
 
-datamile.filter("main_library", { media = "album", label = "Main Library",
+datamile.filter("main_library", { reads = "album", label = "Main Library",
   match = function(a)
     local coll = d.get(a, "tags.collection")
     if contains(coll, "Vapor Memory") then return false end
@@ -15,7 +15,7 @@ datamile.filter("main_library", { media = "album", label = "Main Library",
   end,
 })
 
-datamile.filter("vapor_memory", { media = "album", label = "Vapor Memory",
+datamile.filter("vapor_memory", { reads = "album", label = "Vapor Memory",
   match = function(a)
     local coll = d.get(a, "tags.collection")
     local genre = d.get(a, "tags.genre")

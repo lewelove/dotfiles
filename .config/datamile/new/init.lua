@@ -6,14 +6,7 @@ require("logic.filters")
 require("logic.orders")
 require("logic.groupers")
 
-require("libraries.default")
-require("libraries.apple_music")
-require("libraries.foobar")
-require("libraries.my_year")
-
-require("libraries.experimental")
-
-require("cabinets.collections")
+require("presets")
 
 require("interfaces")
 
