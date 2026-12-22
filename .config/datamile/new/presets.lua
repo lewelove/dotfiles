@@ -1,15 +1,11 @@
--- Presets replace the old libraries, shelves, and cabinet. A removed match
--- becomes a one-use Filter and a removed sort becomes a one-use Order next to
--- the Preset that uses them. The one-use units stay out of the Preset option
--- lists, which keep the same names the old views offered.
+-- Presets carry ready-made sets and sequences for the client.
+-- Each one-use Filter or Order stays next to the Preset that uses it.
+-- The option lists keep the names the menus show.
 
 -- Library: all_albums
-datamile.filter("all_albums_scope", { reads = "album",
-  match = function(a) return true end,
-})
 datamile.preset({ "library", "all_albums" }, {
   label = "All Albums",
-  set = { filter = "all_albums_scope" },
+  set = { media = "album" },
   sequence = { order = "default" },
   filters = { "main_library", "vapor_memory" },
   groupers = {
@@ -38,9 +34,9 @@ datamile.preset({ "library", "all_albums" }, {
 })
 
 -- Library: apple_music
-datamile.filter("apple_music_scope", { reads = "album",
-  match = function(a)
-    return d.get(a, "tags.date_added_applemusic") ~= nil
+datamile.filter("apple_music_scope", { reads = "album.tags.date_added_applemusic",
+  match = function(date)
+    return date ~= nil
   end,
 })
 datamile.preset({ "library", "apple_music" }, {
@@ -60,9 +56,9 @@ datamile.preset({ "library", "apple_music" }, {
 })
 
 -- Library: foobar
-datamile.filter("foobar_scope", { reads = "album",
-  match = function(a)
-    return d.get(a, "tags.date_added_foobar") ~= nil
+datamile.filter("foobar_scope", { reads = "album.tags.date_added_foobar",
+  match = function(date)
+    return date ~= nil
   end,
 })
 datamile.preset({ "library", "foobar" }, {
@@ -78,9 +74,9 @@ datamile.preset({ "library", "foobar" }, {
 })
 
 -- Library: my_year
-datamile.filter("my_year_scope", { reads = "album",
-  match = function(a)
-    return d.get(a, "tags.my_year") ~= nil
+datamile.filter("my_year_scope", { reads = "album.tags.my_year",
+  match = function(year)
+    return year ~= nil
   end,
 })
 datamile.preset({ "library", "my_year" }, {
@@ -97,11 +93,8 @@ datamile.preset({ "library", "my_year" }, {
 })
 
 -- Library: experimental
-datamile.filter("experimental_scope", { reads = "album",
-  match = function(a) return true end,
-})
 datamile.preset({ "library", "experimental" }, {
-  set = { filter = "experimental_scope" },
+  set = { media = "album" },
   sequence = { order = "default" },
   filters = { "default", "vapor_memory" },
   groupers = {
@@ -111,52 +104,39 @@ datamile.preset({ "library", "experimental" }, {
 })
 
 -- Shelf: added_this_year
-datamile.filter("added_this_year_scope", { reads = "album",
-  match = function(a)
-    local date = d.get(a, "tags.date_added")
+datamile.filter("added_this_year_scope", { reads = "album.tags.date_added",
+  match = function(date)
     return date and date:sub(1, 4) == os.date("%Y")
-  end,
-})
-datamile.order("added_this_year_order", { reads = "album",
-  sort = function(a)
-    return d.get(a, "tags.date_added") or ""
   end,
 })
 datamile.preset({ "shelf", "added_this_year" }, {
   label = "Added This Year",
   set = { filter = "added_this_year_scope" },
-  sequence = { order = "added_this_year_order", reverse = true },
+  sequence = { order = "date_added", reverse = true },
 })
 
 -- Shelf: added_this_year_real
-datamile.filter("added_this_year_real_scope", { reads = "album",
-  match = function(a)
-    local date = d.get(a, "tags.date_added")
-    return date and date:sub(1, 4) == os.date("%Y") and d.get(a, "objects.info.virtual") == false
-  end,
-})
-datamile.order("added_this_year_real_order", { reads = "album",
-  sort = function(a)
-    return d.get(a, "tags.date_added") or ""
-  end,
-})
 datamile.preset({ "shelf", "added_this_year_real" }, {
   label = "Added This Year Non-Virtual",
-  set = { filter = "added_this_year_real_scope" },
-  sequence = { order = "added_this_year_real_order", reverse = true },
+  set = {
+    ["and"] = {
+      { filter = "added_this_year_scope" },
+      { ["not"] = { filter = "virtual_scope" } },
+    },
+  },
+  sequence = { order = "date_added", reverse = true },
 })
 
 -- Shelf: hauntology
-datamile.filter("hauntology_scope", { reads = "album",
-  match = function(a)
-    local artist = d.get(a, "tags.albumartist")
+datamile.filter("hauntology_scope", { reads = "album.tags.albumartist",
+  match = function(artist)
     return artist == "The Caretaker"
         or artist == "Leyland Kirby"
   end,
 })
-datamile.order("hauntology_order", { reads = "album",
-  sort = function(a)
-    return d.get(a, "tags.album")
+datamile.order("hauntology_order", { reads = "album.tags.album",
+  sort = function(album)
+    return album
   end,
 })
 datamile.preset({ "shelf", "hauntology" }, {
@@ -169,15 +149,14 @@ datamile.preset({ "shelf", "hauntology" }, {
 local ambient50 = d.tbl.invert(d.fs.read_lines(
   d.fs.joinpath(REGISTRY.config_dir, "shelves/Ambient50.txt")
 ))
-datamile.filter("ambient50_scope", { reads = "album",
-  match = function(a)
-    local id = d.get(a, "tags.path")
-    return ambient50[id]
+datamile.filter("ambient50_scope", { reads = "album.tags.path",
+  match = function(id)
+    return id ~= nil and ambient50[id] ~= nil
   end,
 })
-datamile.order("ambient50_order", { reads = "album",
-  sort = function(a)
-    local id = d.get(a, "tags.path")
+datamile.order("ambient50_order", { reads = "album.tags.path",
+  sort = function(id)
+    if id == nil then return nil end
     return ambient50[id]
   end,
 })
@@ -188,32 +167,26 @@ datamile.preset({ "shelf", "ambient50" }, {
 })
 
 -- Shelf: virtual
-datamile.filter("virtual_scope", { reads = "album",
-  match = function(a)
-    return d.get(a, "objects.info.virtual") == true
-  end,
-})
-datamile.order("virtual_order", { reads = "album",
-  sort = function(a)
-    return d.get(a, "tags.date_added") or ""
+datamile.filter("virtual_scope", { reads = "album.objects.info.virtual",
+  match = function(virtual)
+    return virtual == true
   end,
 })
 datamile.preset({ "shelf", "virtual" }, {
   label = "Virtual Albums",
   set = { filter = "virtual_scope" },
-  sequence = { order = "virtual_order", reverse = true },
+  sequence = { order = "date_added", reverse = true },
 })
 
 -- Shelf: signalwave
-datamile.filter("signalwave_scope", { reads = "album",
-  match = function(a)
-    local genre = d.get(a, "tags.genre")
+datamile.filter("signalwave_scope", { reads = "album.tags.genre",
+  match = function(genre)
     return contains(genre, "Signalwave")
   end,
 })
-datamile.order("signalwave_order", { reads = "album",
-  sort = function(a)
-    return d.get(a, "tags.albumartist")
+datamile.order("signalwave_order", { reads = "album.tags.albumartist",
+  sort = function(artist)
+    return artist
   end,
 })
 datamile.preset({ "shelf", "signalwave" }, {
