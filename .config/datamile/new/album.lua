@@ -29,6 +29,7 @@ local album = d.media("album", {
     ctx.discogs = d.fs.read_json(d.fs.joinpath(ctx.path, "Info/discogs_master.json"))
     ctx.files = audio_files(ctx.path)
     ctx.sorted = sorted_entries(ctx.entries)
+    ctx.entries_by_file = entries_by_file(ctx.files, ctx.sorted)
     -- Cover image: the first file in natural order among the cover
     -- extensions. `cover.jpg` sorts before `folder.png`, and a folder with no
     -- cover gives `nil`.
@@ -252,20 +253,14 @@ local tracks = d.node("track", {
     local parent = ctx.parent
 
     -- A virtual album has no files, so the manifest entry is addressed by
-    -- index. Physical albums pair each file with the sorted entry of the same
-    -- position.
+    -- index. Physical tracks look up their manifest entry by the absolute
+    -- file path in the node location.
     if parent.virtual then
       ctx.entry = parent.entries[ctx.item.index] or {}
     else
-      for index, file in ipairs(parent.files) do
-        if d.fs.relpath(parent.path, file) == ctx.location.path then
-          ctx.entry = parent.sorted[index] or {}
-          break
-        end
-      end
+      ctx.entry = parent.entries_by_file[ctx.location.path] or {}
     end
 
-    ctx.entry = ctx.entry or {}
     ctx.merged = merge(parent.album, ctx.entry)
     ctx.mb = mb_track(parent.mb, ctx.merged)
     ctx.audio = not parent.virtual and d.fs.read_audio(ctx.path) or nil

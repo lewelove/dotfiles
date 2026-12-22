@@ -111,7 +111,7 @@ local AUDIO_EXTENSIONS = {
   "flac", "mp3", "m4a", "wav", "ogg", "opus", "aiff", "aif", "ape", "wv",
 }
 
--- Every audio file under `path`, recursively, as file tables.
+-- Every audio file under `path`, recursively, as absolute paths.
 function audio_files(path)
   return d.fs.files(path, {
     ext = AUDIO_EXTENSIONS,
@@ -145,6 +145,15 @@ function sorted_entries(entries)
     out[i] = item.entry
   end
   return out
+end
+
+-- Pairs each audio file path with the manifest entry at the same position.
+function entries_by_file(files, entries)
+  local paired = {}
+  for index, file in ipairs(files) do
+    paired[file] = entries[index] or {}
+  end
+  return paired
 end
 
 -- Shallow merge of two tables. Keys from `extra` win on collisions.

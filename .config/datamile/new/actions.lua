@@ -204,6 +204,7 @@ datamile.action("embed", {
       "--delete-other-covers",
     }
 
+    -- The album cover source is inside the entity directory.
     local cover_path = d.get(album, "images.main.1.source.file.path")
     if cover_path then
       add_arg(args, "--cover", d.fs.joinpath(dir, cover_path))
@@ -212,7 +213,7 @@ datamile.action("embed", {
     local multi_disc = (d.get(album, "objects.info.total_discs") or 1) > 1
 
     for _, track in ipairs(tracks) do
-      add_arg(args, "--track", d.fs.joinpath(dir, track.location.path))
+      add_arg(args, "--track", track.location.path)
       add_arg(args, "--album", d.get(album, "tags.album"))
       add_arg(args, "--albumartist", d.get(album, "tags.albumartist"))
       add_arg(args, "--date", d.get(album, "tags.date"))
