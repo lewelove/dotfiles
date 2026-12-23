@@ -7,7 +7,10 @@ datamile.preset({ "library", "all_albums" }, {
   label = "All Albums",
   set = { media = "album" },
   sequence = { order = "default" },
-  filters = { "main_library", "vapor_memory" },
+  filters = {
+    "main_library",
+    "vapor_memory",
+  },
   groupers = {
     "genre",
     "styles",

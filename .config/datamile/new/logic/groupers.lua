@@ -33,21 +33,23 @@ datamile.grouper("year_added", { reads = "album.tags.date_added", label = "Year 
 })
 
 datamile.grouper("chroma", { reads = "album.tags.cover_chroma", label = "Chroma",
-  groups = function(groups)
-    local reversed = {}
-    for index = #groups, 1, -1 do
-      table.insert(reversed, groups[index])
-    end
-    return reversed
-  end,
   select = function(raw)
-    local val = tonumber(raw) or 0
-    if val < 0.17 then return "Monochrome"
+    local val = tonumber(raw) or "Unsorted"
+    if val == "Unsorted" then return "Unsorted"
+    elseif val < 0.17 then return "Monochrome"
     elseif val < 21 then return "Bleak"
     elseif val < 45 then return "Standard"
     elseif val < 60 then return "Vivid"
     else return "Saturated" end
   end,
+  groups = {
+    "Unsorted",
+    "Monochrome",
+    "Bleak",
+    "Standard",
+    "Vivid",
+    "Saturated",
+  }
 })
 
 datamile.grouper("folder", { reads = "album.tags.path", label = "Folders",

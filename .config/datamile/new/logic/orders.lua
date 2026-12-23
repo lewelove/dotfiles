@@ -36,7 +36,7 @@ datamile.order("cover_mtime", { reads = "album.images.main.1.source.file.mtime",
 
 datamile.order("chroma", { reads = "album.tags.cover_chroma", label = "Chroma",
   sort = function(raw)
-    return tonumber(raw) or 0
+    return tonumber(raw)
   end,
 })
 
