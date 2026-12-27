@@ -91,6 +91,7 @@ end
 local LIBRARY_ROOTS = {
   box = "/home/lewelove/library/",
   blr = "/run/media/lewelove/x2000/backup-everything/FB2K/Library Historyfied!/",
+  disk = "/run/media/lewelove/x2000/backup-everything/FB2K/Library Historyfied!/",
   home = "/run/media/lewelove/1000xhome/backup-everything/FB2K/Library Historyfied!/",
 }
 
