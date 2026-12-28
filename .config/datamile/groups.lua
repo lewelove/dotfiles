@@ -48,27 +48,14 @@ declare.group("chroma", "Chroma", {
     elseif value < 60 then return "Vivid"
     else return "Saturated" end
   end,
-  values = function(observed)
-    local present = {}
-    for _, value in ipairs(observed) do
-      present[value] = true
-    end
-
-    local ordered = {}
-    for _, value in ipairs({
-      "Unsorted",
-      "Monochrome",
-      "Bleak",
-      "Standard",
-      "Vivid",
-      "Saturated",
-    }) do
-      if present[value] then
-        ordered[#ordered + 1] = value
-      end
-    end
-    return ordered
-  end,
+  values = {
+    "Unsorted",
+    "Monochrome",
+    "Bleak",
+    "Standard",
+    "Vivid",
+    "Saturated",
+  },
 })
 
 declare.group("folder", "Folders", {
