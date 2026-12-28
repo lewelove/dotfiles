@@ -3,6 +3,7 @@
 -- helpers.lua.
 
 local LIB = library_root()
+local METRICS_BIN = d.fs.normalize("~/dev/datamile/target/release/calculate_cover_metrics")
 
 local album = d.media("album", {
   -- Discovery starts at the mounted library root and keeps every dir that
@@ -25,7 +26,6 @@ local album = d.media("album", {
     ctx.history = history and history.album or {}
     ctx.theme = d.fs.read_toml(d.fs.joinpath(ctx.path, "theme.toml"))
     ctx.mb = d.fs.read_json(d.fs.joinpath(ctx.path, "Info/musicbrainz_release.json"))
-    ctx.metrics = d.fs.read_json(d.fs.joinpath(ctx.path, "Info/cover_metrics.json"))
     ctx.discogs = d.fs.read_json(d.fs.joinpath(ctx.path, "Info/discogs_master.json"))
     ctx.files = audio_files(ctx.path)
     ctx.sorted = sorted_entries(ctx.entries)
@@ -35,11 +35,61 @@ local album = d.media("album", {
     -- cover gives `nil`.
     local covers = d.fs.files(ctx.path, {
       ext = { "png", "jpg", "jpeg" },
-      paths_only = true,
     })
-    ctx.cover = covers[1]
+    local cover = covers[1]
+    ctx.cover = cover and cover.path
     -- Header only: width, height and format, or nil when there is no cover.
     ctx.cover_info = d.fs.read_image(ctx.cover)
+
+    -- Cover metrics stay in the album. Recalculate them when the cover stamp
+    -- changes, then keep using the same JSON file for the info hooks.
+    ctx.metrics = nil
+    if cover then
+      local info_dir = d.fs.joinpath(ctx.path, "Info")
+      local metrics_path = d.fs.joinpath(info_dir, "cover_metrics.json")
+      local metrics = d.fs.read_json(metrics_path)
+      local cache_matches = metrics
+        and metrics.cover
+        and metrics.cover.path == cover.path
+        and metrics.cover.mtime == cover.mtime
+        and metrics.cover.byte_size == cover.byte_size
+
+      if not cache_matches then
+        local run = d.system({ METRICS_BIN, cover.path })
+        if not run.ok then
+          error(string.format(
+            "cover metrics failed for %s: %s",
+            cover.path,
+            d.str.trim(run.stderr)
+          ))
+        end
+
+        local measured = d.json.decode(run.stdout)
+        metrics = {
+          cover = {
+            path = cover.path,
+            mtime = cover.mtime,
+            byte_size = cover.byte_size,
+          },
+          chroma = measured.chroma,
+          entropy = measured.entropy,
+        }
+
+        local made = d.system({ "mkdir", "-p", info_dir })
+        if not made.ok then
+          error(string.format("cannot create %s: %s", info_dir, d.str.trim(made.stderr)))
+        end
+        local written = d.system({ "tee", metrics_path }, {
+          stdin = d.json.encode(metrics) .. "\n",
+          stdout = "null",
+        })
+        if not written.ok then
+          error(string.format("cannot write %s: %s", metrics_path, d.str.trim(written.stderr)))
+        end
+      end
+
+      ctx.metrics = metrics
+    end
     ctx.date_added = earliest_date(ctx.history)
 
     -- One disc per distinct discnumber in the manifest; at least one.
