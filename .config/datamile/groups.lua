@@ -49,7 +49,7 @@ declare.group("chroma", "Chroma", {
     else return "Saturated" end
   end,
   values = {
-    "Unsorted",
+    -- "Unsorted",
     "Monochrome",
     "Bleak",
     "Standard",
