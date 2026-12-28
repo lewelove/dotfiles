@@ -1,19 +1,22 @@
 require("helpers")
+require("declare")
 
 require("album")
 
-require("logic.filters")
-require("logic.orders")
-require("logic.groupers")
+require("filters")
+require("groups")
+require("orders")
 
 require("presets")
 
 require("interfaces")
 
 require("actions")
+require("mpd")
 
-datamile.config({
+d.config({
   mpd = {
+    enabled = true,
     host = "127.0.0.1",
     port = 6600,
     music_directory = library_root(),

@@ -83,34 +83,49 @@ end)
 album.tag("album", function(ctx) return ctx.album.album end)
 
 album.tag("date", function(ctx)
-  return d.fn.coalesce(ctx.album.date, ctx.album.release_date)
+  local value = d.fn.coalesce(ctx.album.date, ctx.album.release_date)
+  return value ~= nil and tostring(value) or nil
 end)
 
-album.tag("albumartists", function(ctx) return ctx.album.albumartists end)
+album.tag("albumartists", function(ctx)
+  return d.fn.coalesce(ctx.album.albumartists)
+end)
 
 album.tag("media", function(ctx) return ctx.album.media end)
 
 album.tag("collection", function(ctx) return ctx.album.collection end)
 
-album.tag("shelves", function(ctx) return ctx.album.shelves end)
+album.tag("shelves", function(ctx)
+  return d.fn.coalesce(ctx.album.shelves)
+end)
 
-album.tag("my_year", function(ctx) return ctx.album.my_year end)
+album.info("my_year", function(ctx)
+  return d.fn.coalesce(ctx.album.my_year)
+end)
 
-album.tag("replaygain_album_gain", function(ctx) return ctx.album.replaygain_album_gain end)
+album.info("replaygain_album_gain", function(ctx)
+  return d.fn.coalesce(ctx.album.replaygain_album_gain)
+end)
 
 album.tag("genre", function(ctx)
   return d.fn.coalesce(ctx.album.genre, { "Unknown" })
 end)
 
-album.tag("styles", function(ctx) return ctx.discogs and ctx.discogs.styles end)
+album.tag("styles", function(ctx)
+  return d.fn.coalesce(ctx.discogs and ctx.discogs.styles)
+end)
 
 album.tag("custom_albumartist", function(ctx)
   return d.fn.coalesce(ctx.album.custom_albumartist, ctx.album.artistartist, ctx.album.albumartist)
 end)
 
-album.tag("cover_chroma", function(ctx) return ctx.metrics and ctx.metrics.chroma end)
+album.info("cover_chroma", function(ctx)
+  return ctx.metrics and ctx.metrics.chroma
+end)
 
-album.tag("cover_entropy", function(ctx) return ctx.metrics and ctx.metrics.entropy end)
+album.info("cover_entropy", function(ctx)
+  return ctx.metrics and ctx.metrics.entropy
+end)
 
 album.tag("path", function(ctx) return d.fs.relpath(LIB, ctx.path) end)
 
@@ -184,15 +199,15 @@ for _, key in ipairs({
   end)
 end
 
-album.object("info", function(ctx)
-  return {
-    virtual = ctx.virtual,
-    total_tracks = ctx.virtual and #ctx.entries or #ctx.files,
-    total_discs = ctx.total_discs,
-    duration_milliseconds = ctx.duration,
-    duration_formatted = d.fmt.duration(ctx.duration),
-  }
+album.info("virtual", function(ctx) return ctx.virtual end)
+
+album.info("total_tracks", function(ctx)
+  return ctx.virtual and #ctx.entries or #ctx.files
 end)
+
+album.info("total_discs", function(ctx) return ctx.total_discs end)
+
+album.info("duration_ms", function(ctx) return ctx.duration end)
 
 -- Fails the compile when a verified field diverges between metadata and the
 -- history snapshot.
@@ -289,22 +304,24 @@ end)
 
 tracks.tag("title", function(ctx) return ctx.merged.title end)
 
-tracks.tag("instrumental", function(ctx)
+tracks.info("instrumental", function(ctx)
   return d.fn.check(ctx.merged.instrumental, "boolean")
 end)
 
-tracks.tag("replaygain_track_gain", function(ctx)
+tracks.info("replaygain_track_gain", function(ctx)
   return d.fn.check(ctx.merged.replaygain_track_gain, "string")
 end)
 
-tracks.tag("tracknumber", function(ctx)
+tracks.info("tracknumber", function(ctx)
   local value = ctx.merged.tracknumber
-  return value ~= nil and (d.str.leading_int(tostring(value)) or value) or nil
+  if value == nil or value == "" then return nil end
+  return d.str.leading_int(tostring(value)) or value
 end)
 
-tracks.tag("discnumber", function(ctx)
+tracks.info("discnumber", function(ctx)
   local value = ctx.merged.discnumber
-  return value ~= nil and (d.str.leading_int(tostring(value)) or value) or nil
+  if value == nil or value == "" then return nil end
+  return d.str.leading_int(tostring(value)) or value
 end)
 
 tracks.tag("musicbrainz_releasetrackid", function(ctx)
@@ -321,37 +338,44 @@ end)
 
 -- Audio physics for the track. Virtual tracks report zeros and the
 -- `virtual` encoding instead of reading a file that does not exist.
-tracks.object("info", function(ctx)
-  if ctx.parent.virtual then
-    return {
-      sample_rate = 0,
-      bits_per_sample = 0,
-      bitrate_kbps = 0,
-      encoding = "virtual",
-      channels = 0,
-      duration_milliseconds = 0,
-      duration_formatted = d.fmt.duration(0),
-    }
-  end
-
-  local physics = ctx.audio.physics
-  return {
-    sample_rate = physics.sample_rate or 0,
-    bits_per_sample = physics.bit_depth or 0,
-    bitrate_kbps = physics.audio_bitrate or 0,
-    encoding = physics.format or "",
-    channels = physics.channels or 0,
-    duration_milliseconds = ctx.duration,
-    duration_formatted = d.fmt.duration(ctx.duration),
-  }
+tracks.info("sample_rate", function(ctx)
+  if ctx.parent.virtual then return 0 end
+  return ctx.audio.physics.sample_rate or 0
 end)
+
+tracks.info("bits_per_sample", function(ctx)
+  if ctx.parent.virtual then return 0 end
+  return ctx.audio.physics.bit_depth or 0
+end)
+
+tracks.info("bitrate_kbps", function(ctx)
+  if ctx.parent.virtual then return 0 end
+  return ctx.audio.physics.audio_bitrate or 0
+end)
+
+tracks.info("encoding", function(ctx)
+  if ctx.parent.virtual then return "virtual" end
+  local encoding = ctx.audio.physics.format
+  if encoding == nil or encoding == "" then
+    return nil
+  end
+  return encoding
+end)
+
+tracks.info("channels", function(ctx)
+  if ctx.parent.virtual then return 0 end
+  return ctx.audio.physics.channels or 0
+end)
+
+tracks.info("duration_ms", function(ctx) return ctx.duration end)
 
 -- Player convention: `lyrics` holds synced LRC only.
 tracks.tag("lyrics", function(ctx)
   if not ctx.lyrics_path or ctx.lyrics_path:sub(-4) ~= ".lrc" then
     return nil
   end
-  return d.fs.read(ctx.lyrics_path)
+  local text = d.fs.read(ctx.lyrics_path)
+  return text ~= nil and text ~= "" and text or nil
 end)
 
 -- Player convention: `unsynced_lyrics` holds plain text only.
@@ -359,5 +383,6 @@ tracks.tag("unsynced_lyrics", function(ctx)
   if not ctx.lyrics_path or ctx.lyrics_path:sub(-4) == ".lrc" then
     return nil
   end
-  return d.fs.read(ctx.lyrics_path)
+  local text = d.fs.read(ctx.lyrics_path)
+  return text ~= nil and text ~= "" and text or nil
 end)

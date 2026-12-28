@@ -25,27 +25,21 @@ end
 -- One run has one resolved target: `ctx.targets[1].lock[ctx.targets[1].media]`
 -- is the parsed `<dir>/<media>.lock.json` entity, read below with `d.get`.
 
-datamile.action("open_terminal", {
-  label = "Open Terminal",
-  description = "Open terminal inside album directory",
+declare.action("open_terminal", "Open Terminal", "Open terminal inside album directory", {
   run = function(ctx)
     local target = ctx.targets[1]
     d.system({ "alacritty" }, { cwd = d.get(target.lock[target.media], "location.path"), detach = true })
   end
 })
 
-datamile.action("open_config_in_terminal", {
-  label = "Open Config in Terminal",
-  description = "Open terminal inside Datamile configuration directory",
+declare.action("open_config_in_terminal", "Open Config in Terminal", "Open terminal inside Datamile configuration directory", {
   run = function(ctx)
-    local config_dir = d.fs.normalize("~/.config/datamile")
+    local config_dir = REGISTRY.config_dir
     d.system({ "alacritty", "-e", "sh", "-c", 'nvim -s <(printf " e")' }, { cwd = config_dir, detach = true })
   end
 })
 
-datamile.action("open_folder", {
-  label = "Open Album Folder",
-  description = "Open media directory in file manager",
+declare.action("open_folder", "Open Album Folder", "Open media directory in file manager", {
   run = function(ctx)
     local target = ctx.targets[1]
     local lock_dir = d.get(target.lock[target.media], "location.path")
@@ -53,9 +47,7 @@ datamile.action("open_folder", {
   end
 })
 
-datamile.action("open_lock", {
-  label = "Open Lock",
-  description = "Open the compiled lock in default viewer",
+declare.action("open_lock", "Open Lock", "Open the compiled lock in default viewer", {
   run = function(ctx)
     local target = ctx.targets[1]
     local lock_dir = d.get(target.lock[target.media], "location.path")
@@ -63,9 +55,7 @@ datamile.action("open_lock", {
   end
 })
 
-datamile.action("open_anchor_manifest", {
-  label = "Open Anchor Manifest",
-  description = "Edit the album's anchor manifest in a terminal editor",
+declare.action("open_anchor_manifest", "Open Anchor Manifest", "Edit the album's anchor manifest in a terminal editor", {
   run = function(ctx)
     local target = ctx.targets[1]
     local manifest = d.fs.joinpath(d.get(target.lock[target.media], "location.path"), "album.toml")
@@ -73,9 +63,7 @@ datamile.action("open_anchor_manifest", {
   end
 })
 
-datamile.action("theme", {
-  label = "Generate Theme",
-  description = "Extract dominant colors from album cover",
+declare.action("theme", "Generate Theme", "Extract dominant colors from album cover", {
   run = function(ctx)
     local target = ctx.targets[1]
     local args = {
@@ -94,9 +82,7 @@ datamile.action("theme", {
   end
 })
 
-datamile.action("collect", {
-  label = "Collect Metadata",
-  description = "Fetch and scaffold album from Discogs or MusicBrainz URL",
+declare.action("collect", "Collect Metadata", "Fetch and scaffold album from Discogs or MusicBrainz URL", {
   run = function(ctx)
     local url = d.str.trim(ctx.options[1] or "")
     if url == "" then
@@ -123,9 +109,7 @@ datamile.action("collect", {
   end
 })
 
-datamile.action("mbf", {
-  label = "MusicBrainz Fetch",
-  description = "Fetch raw JSON metadata from MusicBrainz",
+declare.action("mbf", "MusicBrainz Fetch", "Fetch raw JSON metadata from MusicBrainz", {
   run = function(ctx)
     local target = ctx.targets[1]
     local url = d.str.trim(ctx.options[1] or "")
@@ -154,9 +138,7 @@ datamile.action("mbf", {
   end
 })
 
-datamile.action("mbffid", {
-  label = "MusicBrainz Fetch From ID",
-  description = "Fetch raw JSON metadata from MusicBrainz using id.toml",
+declare.action("mbffid", "MusicBrainz Fetch From ID", "Fetch raw JSON metadata from MusicBrainz using id.toml", {
   run = function(ctx)
     local target = ctx.targets[1]
     local dir = d.get(target.lock[target.media], "location.path")
@@ -189,9 +171,7 @@ datamile.action("mbffid", {
   end
 })
 
-datamile.action("embed", {
-  label = "Embed Tags",
-  description = "Embed metadata from album.lock.json into audio files",
+declare.action("embed", "Embed Tags", "Embed metadata from album.lock.json into audio files", {
   run = function(ctx)
     local target = ctx.targets[1]
     local album = target.lock[target.media]
@@ -204,13 +184,12 @@ datamile.action("embed", {
       "--delete-other-covers",
     }
 
-    -- The album cover source is inside the entity directory.
     local cover_path = d.get(album, "images.main.1.source.file.path")
     if cover_path then
-      add_arg(args, "--cover", d.fs.joinpath(dir, cover_path))
+      add_arg(args, "--cover", cover_path)
     end
 
-    local multi_disc = (d.get(album, "objects.info.total_discs") or 1) > 1
+    local multi_disc = (tonumber(d.get(album, "info.total_discs")) or 1) > 1
 
     for _, track in ipairs(tracks) do
       add_arg(args, "--track", track.location.path)
@@ -228,16 +207,16 @@ datamile.action("embed", {
       add_arg(args, "--catalognumber", d.get(album, "tags.catalognumber"))
       add_arg(args, "--title", d.get(track, "tags.title"))
       add_arg(args, "--artist", d.get(track, "tags.artist"))
-      add_arg(args, "--tracknumber", d.get(track, "tags.tracknumber"))
+      add_arg(args, "--tracknumber", d.get(track, "info.tracknumber"))
 
       if multi_disc then
-        add_arg(args, "--discnumber", d.get(track, "tags.discnumber"))
+        add_arg(args, "--discnumber", d.get(track, "info.discnumber"))
       end
 
       add_arg(args, "--musicbrainz-releasetrackid", d.get(track, "tags.musicbrainz_releasetrackid"))
       add_arg(args, "--musicbrainz-trackid", d.get(track, "tags.musicbrainz_recordingid"))
       add_arg(args, "--musicbrainz-artistid", d.get(track, "tags.musicbrainz_artistid"))
-      add_arg(args, "--replaygain-track-gain", d.get(track, "tags.replaygain_track_gain"))
+      add_arg(args, "--replaygain-track-gain", d.get(track, "info.replaygain_track_gain"))
       add_arg(args, "--lyrics", d.get(track, "tags.lyrics") or d.get(track, "tags.unsynced_lyrics"))
     end
 
@@ -250,9 +229,7 @@ datamile.action("embed", {
   end
 })
 
-datamile.action("rename", {
-  label = "Rename Files",
-  description = "Standardize track filenames according to metadata",
+declare.action("rename", "Rename Files", "Standardize track filenames according to metadata", {
   run = function(ctx)
     local target = ctx.targets[1]
     local args = { py_bin("rename"), "--path", d.get(target.lock[target.media], "location.path") }
@@ -263,9 +240,7 @@ datamile.action("rename", {
   end
 })
 
-datamile.action("lyrics", {
-  label = "Fetch Lyrics",
-  description = "Fetch track lyrics from Genius",
+declare.action("lyrics", "Fetch Lyrics", "Fetch track lyrics from Genius", {
   run = function(ctx)
     local target = ctx.targets[1]
     local secrets = d.fs.read_dotenv("~/.secrets/datamile.env")
@@ -277,9 +252,7 @@ datamile.action("lyrics", {
   end
 })
 
-datamile.action("search_cover", {
-  label = "Search Cover",
-  description = "Search high-res artwork on MusicHoarders",
+declare.action("search_cover", "Search Cover", "Search high-res artwork on MusicHoarders", {
   run = function(ctx)
     local target = ctx.targets[1]
     local album = target.lock[target.media]
@@ -296,9 +269,7 @@ datamile.action("search_cover", {
   end
 })
 
-datamile.action("cover_metrics", {
-  label = "Cover Metrics",
-  description = "Calculate chroma and entropy for album cover",
+declare.action("cover_metrics", "Cover Metrics", "Calculate chroma and entropy for album cover", {
   run = function(ctx)
     local target = ctx.targets[1]
     local args = { rust_bin("calculate_cover_metrics"), "--path", d.get(target.lock[target.media], "location.path") }
@@ -309,9 +280,7 @@ datamile.action("cover_metrics", {
   end
 })
 
-datamile.action("mbs", {
-  label = "MusicBrainz Search",
-  description = "Search release groups on MusicBrainz",
+declare.action("mbs", "MusicBrainz Search", "Search release groups on MusicBrainz", {
   run = function(ctx)
     local launcher = (jit and jit.os == "OSX") and "open" or "xdg-open"
 
@@ -366,9 +335,7 @@ datamile.action("mbs", {
   end
 })
 
-datamile.action("css", {
-  label = "Copy Search String",
-  description = "Copy 'Artist - Album' search string to clipboard",
+declare.action("css", "Copy Search String", "Copy 'Artist - Album' search string to clipboard", {
   run = function(ctx)
     local target = ctx.targets[1]
     local album = target.lock[target.media]
@@ -382,24 +349,21 @@ datamile.action("css", {
   end
 })
 
-datamile.action("cs", {
-  label = "Cover Source",
-  description = "Download cover image from URL",
+declare.action("cs", "Cover Source", "Download cover image from URL", {
   run = function(ctx)
     local url = ctx.options[1]
     if not url then
       error("cs: URL argument is required in options")
     end
     local ext = url:gsub("%?.*$", ""):match("(%.[^./\\]+)$") or ""
-    local file = string.format("Digital Covers/source%d%s", os.time(), ext)
-    d.system({ "mkdir", "-p", "Digital Covers" })
+    local cover_dir = d.fs.joinpath(REGISTRY.config_dir, "Digital Covers")
+    local file = d.fs.joinpath(cover_dir, string.format("source%d%s", os.time(), ext))
+    d.system({ "mkdir", "-p", cover_dir })
     d.system({ "wget", "-O", file, url }, { stdio = "inherit" })
   end
 })
 
-datamile.action("rts", {
-  label = "RuTracker Search",
-  description = "Search album releases on RuTracker",
+declare.action("rts", "RuTracker Search", "Search album releases on RuTracker", {
   run = function(ctx)
     local target = ctx.targets[1]
     local id = target and d.get(target.lock[target.media], "id")

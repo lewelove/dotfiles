@@ -4,7 +4,7 @@ local function album_paths(album, disc)
   local tracks = album and album.nodes and album.nodes.track or {}
   for _, track in ipairs(tracks) do
     local path = track.location and track.location.path
-    local track_disc = tonumber(track.tags and track.tags.discnumber or 1) or 1
+    local track_disc = tonumber(track.info and track.info.discnumber or 1) or 1
     if path ~= nil and (disc == nil or track_disc == disc) then
       table.insert(paths, path)
     end
@@ -80,7 +80,7 @@ declare.action("play_track", "Play Track", "Play the chosen track from its disc"
       end
 
       local album = target.lock[target.media]
-      local disc = tonumber(track.tags and track.tags.discnumber or 1) or 1
+      local disc = tonumber(track.info and track.info.discnumber or 1) or 1
       local paths = require_paths(album_paths(album, disc), "play_track")
 
       local start = nil

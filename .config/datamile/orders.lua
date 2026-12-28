@@ -22,9 +22,9 @@ declare.order("year", "Year", {
 })
 
 declare.order("duration", "Duration", {
-  reads = "album.objects.info.duration_milliseconds",
+  reads = "album.info.duration_ms",
   sort = function(ms)
-    return tonumber(ms) or 0
+    return ms
   end,
 })
 
@@ -36,21 +36,21 @@ declare.order("cover_hash", "Cover Hash", {
 declare.order("cover_mtime", "Cover Mtime", {
   reads = "album.images.main.1.source.file.mtime",
   sort = function(mtime)
-    return tonumber(mtime) or 0
+    return mtime or 0
   end,
 })
 
 declare.order("chroma", "Chroma", {
-  reads = "album.tags.cover_chroma",
-  sort = function(raw)
-    return tonumber(raw)
+  reads = "album.info.cover_chroma",
+  sort = function(value)
+    return value
   end,
 })
 
 declare.order("entropy", "Entropy", {
-  reads = "album.tags.cover_entropy",
-  sort = function(raw)
-    return tonumber(raw) or 0
+  reads = "album.info.cover_entropy",
+  sort = function(value)
+    return value
   end,
 })
 
@@ -66,7 +66,7 @@ declare.order("last_edited", "Last Edited", {
 
     -- The album lock stores a file mtime on each track node.
     for _, track in ipairs(tracks or {}) do
-      local mtime = tonumber(track.location and track.location.mtime) or 0
+      local mtime = track.location and track.location.mtime or 0
       if mtime > max_mtime then max_mtime = mtime end
     end
 

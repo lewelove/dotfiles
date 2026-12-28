@@ -1,6 +1,6 @@
 local interface_dir = d.fs.normalize("~/dev/datamile/interfaces/web-app")
 
-datamile.interface("default", {
+d.interface("default", {
   label = "Web App (Production)",
   description = "Run web application preview server",
   run = function(ctx)
@@ -15,7 +15,7 @@ datamile.interface("default", {
   end,
 })
 
-datamile.interface("dev", {
+d.interface("dev", {
   label = "Web App (Development)",
   description = "Run Vite development server with hot module replacement",
   run = function(ctx)

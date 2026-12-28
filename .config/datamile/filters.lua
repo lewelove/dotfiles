@@ -2,7 +2,7 @@ declare.filter("main_library", "Main Library", {
   reads = "album",
   match = function(a)
     local tags = a.tags or {}
-    local info = a.objects and a.objects.info or {}
+    local info = a.info or {}
 
     if contains(tags.collection, "Vapor Memory") then return false end
     if contains(tags.genre, "Signalwave") or contains(tags.genre, "Vaporwave") then return false end
