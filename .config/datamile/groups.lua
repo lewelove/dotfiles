@@ -8,7 +8,7 @@ declare.group("styles", "Styles", {
   select = function(styles) return styles or "Unknown" end,
 })
 
-declare.group("year", "Decades & Years", {
+declare.group("year", "Years", {
   reads = "album.tags.date",
   select = function(date)
     if date and #date >= 4 then return date:sub(1, 4) end
@@ -56,13 +56,6 @@ declare.group("chroma", "Chroma", {
     "Vivid",
     "Saturated",
   },
-})
-
-declare.group("folder", "Folders", {
-  reads = "album.tags.path",
-  select = function(rel_path)
-    return rel_path or "Unknown"
-  end,
 })
 
 declare.group("year_added_applemusic", "Year Added", {

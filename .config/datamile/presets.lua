@@ -12,7 +12,6 @@ declare.library("all_albums", "All Albums", {
     { "group", "styles" },
     { "group", "artist_tree" },
     { "group", "year" },
-    { "group", "folder" },
     { "group", "total_discs" },
     { "group", "total_tracks" },
     { "group", "year_added" },
